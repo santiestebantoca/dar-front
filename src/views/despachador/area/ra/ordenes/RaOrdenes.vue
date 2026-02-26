@@ -122,6 +122,17 @@ const despacharBtn = computed(() => ({
 const mobile = inject('app:mobile')
 const showOS = ref(false)
 watch(mobile, () => showOS.value = false)
+//
+// Overview new selection bar logic & floating feature
+const selectBar = ref({
+  active: computed(() => selection.value.ordenes.length),
+  text: computed(() => selection.value.ordenes.length === 1
+    ? `${selection.value.ordenes.length} Seleccionado`
+    : `${selection.value.ordenes.length} Seleccionados`),
+  close: () => selection.value.ordenes = []
+})
+const header = inject('layout:header')
+
 </script>
 
 <template>
@@ -130,34 +141,39 @@ watch(mobile, () => showOS.value = false)
       <Statusinfo secondary label="Pendientes" :value="ordenes.count.all" />
       <Statusinfo ifValue warning title="No despachadas" :value="ordenes.count.notDispatched" />
     </Teleport>
-    <Overview>
-      <div class="grid" :class="{ show: showOS }">
-        <div class="hstack gap-1 gap-md-3 w-100 grid-item-1">
-          <div class="border checkbox-pad rounded-2">
-            <bs-checkbox flat label="Despachados" compact v-model="ordenes.showAll" class="checkbox" />
+    <Overview sticky :top="mobile ? 0 : header.height">
+      <template v-if="selectBar.active">
+        <div class="hstack gap-1 gap-md-3">
+          <bs-btn-close sm @click="selectBar.close()" />
+          <span v-text="selectBar.text" style="width: 140px;" />
+          <bs-btn style="padding:3px 12px" color="primary" @click="destinatariosDialog = true" label="Enviar a"
+            icon="people" />
+        </div>
+      </template>
+      <template v-else>
+        <div class="grid" :class="{ show: showOS }">
+          <div class="hstack gap-1 gap-md-3 w-100 grid-item-1">
+            <div class="border checkbox-pad rounded-2">
+              <bs-checkbox flat label="Despachados" compact v-model="ordenes.showAll" class="checkbox" />
+            </div>
+            <bs-btn-icon icon="three-dots-vertical" flat size="32px" class="ms-auto d-md-none"
+              @click="showOS = !showOS" />
           </div>
-          <bs-btn v-bind="despacharBtn" @click="destinatariosDialog = true">
-            <span class="d-none d-md-inline">Despachar seleccionadas</span>
-            <bs-icon name="send d-md-none" />
-            <span v-if="selection.ordenes.length" class="ms-1 badge bg-primary" v-text="selection.ordenes.length" />
-          </bs-btn>
-          <bs-btn-icon icon="three-dots-vertical" flat size="32px" class="ms-auto d-md-none"
-            @click="showOS = !showOS" />
+          <div class="grid-item-2">
+            <bs-dropdown>
+              <bs-dropdown-toggle>
+                <bs-btn icon="sort-down-alt" style="padding:3px 12px" size="32px" :label="label" class="text-nowrap" />
+              </bs-dropdown-toggle>
+              <bs-dropdown-menu>
+                <bs-dropdown-item v-for="field in orderFields" @click="order(field)" :label="field" />
+              </bs-dropdown-menu>
+            </bs-dropdown>
+          </div>
+          <div class="grid-item-3">
+            <SearchControl v-model="search" :fields="searchFields" />
+          </div>
         </div>
-        <div class="grid-item-2">
-          <bs-dropdown>
-            <bs-dropdown-toggle>
-              <bs-btn icon="sort-down-alt" style="padding:3px 12px" size="32px" :label="label" class="text-nowrap" />
-            </bs-dropdown-toggle>
-            <bs-dropdown-menu>
-              <bs-dropdown-item v-for="field in orderFields" @click="order(field)" :label="field" />
-            </bs-dropdown-menu>
-          </bs-dropdown>
-        </div>
-        <div class="grid-item-3">
-          <SearchControl v-model="search" :fields="searchFields" />
-        </div>
-      </div>
+      </template>
     </Overview>
     <div class="p-1">
       <OrdenCard v-for="orden in ordenes.data" :orden="orden" :key="orden.idorden" v-model="selection.ordenes"

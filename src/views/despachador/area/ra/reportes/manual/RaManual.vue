@@ -9,7 +9,7 @@ import DestinatariosDialog from '@/views/despachador/area/base/DestinatariosDial
 import useSnackbar from '@/stores/snackbar'
 import useReportes from '@/stores/despachador-ra-reportes'
 import { useTeleportTarget } from '@/use/useTeleportTarget'
-import { ref, watch, computed, onBeforeUnmount, inject } from 'vue'
+import { ref, watch, computed, onBeforeUnmount, inject, nextTick } from 'vue'
 
 const area = inject('despachador:area')
 const mobile = inject('app:mobile')
@@ -117,12 +117,6 @@ const notifyFails = () => snackbar.add({
   icon: 'exclamation-triangle'
 })
 const label = computed(() => reportes.orderObj.field + ' (' + reportes.orderObj.direction + ')')
-const despacharBtn = computed(() => ({
-  size: '32px',
-  style: 'padding:3px 8px',
-  color: 'secondary',
-  disable: !selection.value.reportes.length
-}))
 //
 // mobile options logic
 const showOS = ref(false)
@@ -133,6 +127,16 @@ const checkOutdated = () => (Date.now() - (reportes.status.updated || Date.now()
 const interval = setInterval(() => outdated.value = checkOutdated(), 10000)
 watch(() => reportes.status.updated, () => outdated.value = false)
 onBeforeUnmount(() => clearInterval(interval))
+//
+// Overview new selection bar logic & floating feature
+const selectBar = ref({
+  active: computed(() => selection.value.reportes.length),
+  text: computed(() => selection.value.reportes.length === 1
+    ? `${selection.value.reportes.length} Seleccionado`
+    : `${selection.value.reportes.length} Seleccionados`),
+  close: () => selection.value.reportes = []
+})
+const header = inject('layout:header')
 </script>
 
 <template>
@@ -151,34 +155,39 @@ onBeforeUnmount(() => clearInterval(interval))
       </Teleport>
     </template>
     <!-- / -->
-    <Overview>
-      <div class="grid" :class="{ show: showOS }">
-        <div class="hstack gap-1 gap-md-3 w-100 grid-item-1">
-          <div class="border checkbox-pad rounded-2">
-            <bs-checkbox flat label="Despachados" compact v-model="reportes.showAll" class="checkbox" />
+    <Overview sticky :top="mobile ? 0 : header.height">
+      <template v-if="selectBar.active">
+        <div class="hstack gap-1 gap-md-3">
+          <bs-btn-close sm @click="selectBar.close()" />
+          <span v-text="selectBar.text" style="width: 140px;" />
+          <bs-btn style="padding:3px 12px" color="primary" @click="destinatariosDialog = true" label="Enviar a"
+            icon="people" />
+        </div>
+      </template>
+      <template v-else>
+        <div class="grid" :class="{ show: showOS }">
+          <div class="hstack gap-1 gap-md-3 w-100 grid-item-1">
+            <div class="border checkbox-pad rounded-2">
+              <bs-checkbox flat label="Despachados" compact v-model="reportes.showAll" class="checkbox" />
+            </div>
+            <bs-btn-icon icon="three-dots-vertical" flat size="32px" class="ms-auto d-md-none"
+              @click="showOS = !showOS" />
           </div>
-          <bs-btn v-bind="despacharBtn" @click="destinatariosDialog = true">
-            <span class="d-none d-md-inline">Despachar seleccionadas</span>
-            <bs-icon name="send d-md-none" />
-            <span v-if="selection.reportes.length" class="ms-1 badge bg-primary" v-text="selection.reportes.length" />
-          </bs-btn>
-          <bs-btn-icon icon="three-dots-vertical" flat size="32px" class="ms-auto d-md-none"
-            @click="showOS = !showOS" />
+          <div class="grid-item-2">
+            <bs-dropdown>
+              <bs-dropdown-toggle>
+                <bs-btn icon="sort-down-alt" style="padding:3px 12px" size="32px" :label="label" class="text-nowrap" />
+              </bs-dropdown-toggle>
+              <bs-dropdown-menu>
+                <bs-dropdown-item v-for="field in orderFields" @click="order(field)" :label="field" />
+              </bs-dropdown-menu>
+            </bs-dropdown>
+          </div>
+          <div class="grid-item-3">
+            <SearchControl v-model="search" :fields="searchFields" />
+          </div>
         </div>
-        <div class="grid-item-2">
-          <bs-dropdown>
-            <bs-dropdown-toggle>
-              <bs-btn icon="sort-down-alt" style="padding:3px 12px" size="32px" :label="label" class="text-nowrap" />
-            </bs-dropdown-toggle>
-            <bs-dropdown-menu>
-              <bs-dropdown-item v-for="field in orderFields" @click="order(field)" :label="field" />
-            </bs-dropdown-menu>
-          </bs-dropdown>
-        </div>
-        <div class="grid-item-3">
-          <SearchControl v-model="search" :fields="searchFields" />
-        </div>
-      </div>
+      </template>
     </Overview>
     <div class="p-1">
       <ReporteCard v-for="reporte in reportes.data" :reporte="reporte" :key="reporte.id" v-model="selection.reportes"
