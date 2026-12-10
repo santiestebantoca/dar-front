@@ -24,6 +24,7 @@ const selection = ref({
 })
 const destinatariosDialog = ref(null)
 const searchFields = ref([
+  { text: 'LIMITADOS', value: 'categcli', default: 'LM', readonly: true },
   { text: 'NHPLUS', value: 'tiposerv', default: 'NHPLUS', readonly: true },
   { text: 'folio', value: 'folio' },
   { text: 'planta', value: 'nombpta' },

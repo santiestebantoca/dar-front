@@ -82,7 +82,9 @@ export default defineStore('ra-reportes', () => {
       zona: d[23],
       clave: d[24],
       tiposerv: d[25],
-      despachado: d[26]
+      despachado: d[26],
+      equipo: d[27],
+      categcli: d[28]
     }))
     count.value.all = data_.value.length
     count.value.dispatched = data_.value.filter(d => d.despachado > 0).length

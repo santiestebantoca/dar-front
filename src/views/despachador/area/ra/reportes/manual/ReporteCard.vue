@@ -79,6 +79,12 @@ const mute = telefono => {
           </div>
         </div>
 
+        <div class="row">
+          <div class="col-auto" v-if="reporte.equipo">
+            <span class="text-muted">Equipo:</span> {{ reporte.equipo }}
+          </div>
+        </div>
+
         <div class="row g-2">
           <div class="col-auto">
             <span class="text-muted">Red P:</span>
