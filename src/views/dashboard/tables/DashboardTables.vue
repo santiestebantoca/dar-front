@@ -64,7 +64,7 @@ onUnmounted(() => title.value = '')
   <div class="pt-3" style="max-width: 500px;">
     <div v-for="{ name, data, action } in items" class="x mb-1 p-2 hstack gap-2" :key="name" v-collapse>
       <div class="bg-info p-2 align-self-baseline">
-        <bs-icon name="table" fs="42px" />
+        <ILucideTable style="font-size: 42px" />
       </div>
       <div class="flex-fill">
         <div class="fw-semibold" v-text="name" />

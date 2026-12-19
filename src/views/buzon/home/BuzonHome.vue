@@ -55,7 +55,7 @@ const items = computed(() => [
       </div>
       <bs-dropdown>
         <bs-dropdown-toggle>
-          <bs-btn icon="gear" flat size="32px" class="py-0" />
+          <bs-btn icon="lucide-settings" flat size="32px" class="py-0" />
         </bs-dropdown-toggle>
         <bs-dropdown-menu>
           <bs-dropdown-item label="Asignaciones" @click="modal.asignaciones = true" />

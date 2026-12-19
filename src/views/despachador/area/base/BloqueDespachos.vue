@@ -50,13 +50,13 @@ const vColor = (e, binding) => {
           </div>
           <div class="col-12 col-sm-auto">
             {{ d.enfecha.slice(0, -3) }}
-            <bs-icon v-if="d.recibo" name="check2-all" style="font-size:20px" v-color="d.recibo" />
+            <ILucideCheckCheck v-if="d.recibo" style="font-size:20px" v-color="d.recibo" />
           </div>
           <div class="col-auto">
             {{ d.despachador }}
           </div>
           <div class="col-auto text-danger fw-semibold" v-if="d.buzon_deshabilitado">
-            <bs-icon name="bell-slash" />
+            <ILucideBellOff />
           </div>
         </div>
       </div>

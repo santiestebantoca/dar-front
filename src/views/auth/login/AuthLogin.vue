@@ -15,6 +15,7 @@ import Descargar from './Descargar.vue'
 import Contactos from './Contactos.vue'
 import useSnackbarStore from '@/stores/snackbar'
 import useAuthStore from '@/stores/auth'
+import UIcon from '@/components/commons/unplugin-icons/UIcon.vue'
 import { useStorage } from '@vueuse/core'
 import { ref, computed, watch, inject } from 'vue'
 
@@ -35,7 +36,7 @@ watch(() => form.value.destinatario, val => {
   form.value.username = form.value.password = null
   destinatario.value = val
 })
-const icon = computed(() => type.value === 'password' ? 'eye' : 'eye-slash')
+const icon = computed(() => type.value === 'password' ? 'lucide-eye' : 'lucide-eye-off')
 const label = computed(() => sending.value ? 'Autenticando' : 'Iniciar sesión')
 const placeholder = computed(() => ({
   username: form.value.destinatario ? 'Teléfono' : 'Usuario',
@@ -71,19 +72,19 @@ const actions = ref([
   {
     on: null,
     label: computed(() => mobile.value ? '' : 'Descargar'),
-    icon: 'download',
+    icon: 'lucide-download',
     color: 'secondary'
   },
   {
     on: null,
     label: computed(() => mobile.value ? '' : 'Contactos'),
-    icon: 'person-rolodex',
+    icon: 'lucide-contact',
     color: 'secondary'
   },
   {
     on: null,
     label: computed(() => mobile.value ? '' : 'Información'),
-    icon: 'exclamation-square',
+    icon: 'lucide-triangle-alert',
     color: 'danger'
   },
 ])
@@ -98,18 +99,18 @@ const actions = ref([
         <form @submit.prevent>
           <bs-switch label="Buzón del destinatario" class="mb-3" v-model="form.destinatario" />
           <div class="position-relative mb-3">
-            <img src="@/assets/images/person.svg" alt="" class="p-icon" />
+            <ILucideUser class="p-icon" />
             <input type="text" class="form-control" name="username" :placeholder="placeholder.username"
               v-model="form.username">
             <div class="invalid-feedback d-block" v-text="result.errors.username" />
           </div>
           <div class="position-relative mb-3">
-            <img src="@/assets/images/lock.svg" alt="" class="p-icon" />
+            <ILucideLock class="p-icon" />
             <input :type="type" class="form-control" name="password" :placeholder="placeholder.password"
               v-model="form.password">
             <div class="invalid-feedback d-block" v-text="result.errors.password" />
             <div class="position-absolute top-0 end-0" @click.stop="toggleType">
-              <bs-icon :name="icon" fs="1.1rem" style="margin:10px" />
+              <UIcon :name="icon" style="font-size: 1.1rem; margin: 10px" />
             </div>
           </div>
           <div class="mt-4">
@@ -187,5 +188,6 @@ const actions = ref([
   position: absolute;
   top: 9px;
   left: 10px;
+  font-size: 20px;
 }
 </style>

@@ -25,7 +25,7 @@ const select = val => !value.value.includes(val) && value.value.push(val)
     <div class="selection">
       <template v-if="selection.length">
         <div v-for="d in selection" class="selection-item">
-          <bs-btn-icon icon="x" flat size="22px" @click="remove(d.value)" style="font-size: 18px;">
+          <bs-btn-icon icon="lucide-x" flat size="22px" @click="remove(d.value)" style="font-size: 18px;">
             <bs-tooltip placement="bottom" offset="0,10">Quitar</bs-tooltip>
           </bs-btn-icon>
           <span v-text="d.alias || d.display_name" @dblclick="remove(d.value)" type="button" class="hover-opacity" />
@@ -38,7 +38,7 @@ const select = val => !value.value.includes(val) && value.value.push(val)
     <div class="available">
       <div class="search">
         <input class="form-control" placeholder="Buscar" :value="search" @input="search = $event.target.value" />
-        <bs-btn-icon v-if="search" icon="x-lg" flat size="32px" @click="search = null">
+        <bs-btn-icon v-if="search" icon="lucide-x" flat size="32px" @click="search = null">
           <bs-tooltip placement="bottom" offset="0,10">Quitar</bs-tooltip>
         </bs-btn-icon>
       </div>

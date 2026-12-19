@@ -96,7 +96,7 @@ const drop = async () => {
     const notify = d => snackbar.add({
       text: 'Asignar Ok.',
       color: 'success',
-      icon: 'check2-circle'
+      icon: 'lucide-circle-check'
     })
     loading.value++
     await Promise.all(paramsList.map(d => asignacion.post(d))).then(() => notify())
@@ -144,16 +144,16 @@ const activate = async active => {
     <Teleport v-if="target" to="#app-footer-content">
       <Transition>
         <div v-if="selection.destinatarios.length" class="footer hstack justify-content-center gap-2">
-          <bs-btn-footer class="text-light" label="Central" icon="arrow-return-right" @click="centralesDialog = true" />
-          <bs-btn-footer class="text-light" label="Zona" icon="arrow-return-right" @click="zonasDialog = true" />
+          <bs-btn-footer class="text-light" label="Central" icon="lucide-corner-down-right" @click="centralesDialog = true" />
+          <bs-btn-footer class="text-light" label="Zona" icon="lucide-corner-down-right" @click="zonasDialog = true" />
           <!-- Activar / Desactivar -->
           <bs-dropdown>
             <bs-dropdown-toggle>
-              <bs-btn-footer class="text-light" label="Activar" icon="check2-square" />
+              <bs-btn-footer class="text-light" label="Activar" icon="lucide-square-check" />
             </bs-dropdown-toggle>
             <bs-dropdown-menu class="dropdown-menu-dark">
-              <bs-dropdown-item label="Activar" icon="check2" @click="activate(true)" />
-              <bs-dropdown-item label="Desactivar" icon="x" @click="activate(false)" />
+              <bs-dropdown-item label="Activar" icon="lucide-check" @click="activate(true)" />
+              <bs-dropdown-item label="Desactivar" icon="lucide-x" @click="activate(false)" />
             </bs-dropdown-menu>
           </bs-dropdown>
         </div>
@@ -172,7 +172,7 @@ const activate = async active => {
         </ul>
       </bs-dialog-body>
       <bs-dialog-footer class="footer justify-content-center">
-        <bs-btn-footer class="text-light" label="Asignar" icon="check-lg" @click="drop"
+        <bs-btn-footer class="text-light" label="Asignar" icon="lucide-check" @click="drop"
           :disabled="!selection.centrales.length" />
       </bs-dialog-footer>
     </bs-dialog>
@@ -189,7 +189,7 @@ const activate = async active => {
         </ul>
       </bs-dialog-body>
       <bs-dialog-footer class="footer justify-content-center">
-        <bs-btn-footer class="text-light" label="Asignar" icon="check-lg" @click="drop"
+        <bs-btn-footer class="text-light" label="Asignar" icon="lucide-check" @click="drop"
           :disabled="!selection.zonas.length" />
       </bs-dialog-footer>
     </bs-dialog>

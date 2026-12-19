@@ -54,8 +54,9 @@ const reset = () => dropdown.value = monitor.value = field.value = null
 <template>
   <bs-dropdown>
     <bs-dropdown-toggle v-model="dropdown" class="position-relative">
+      <ILucideSearch class="search-icon" />
       <input ref="inputEl" class="form-control" placeholder="Buscar valores" :value="monitor" @input="input">
-        <bs-btn-icon v-if="field" icon="x" size class="close" flat @click.stop="reset" color="danger" />
+        <bs-btn-icon v-if="field" icon="lucide-x" size class="close" flat @click.stop="reset" color="danger" />
     </bs-dropdown-toggle>
     <bs-dropdown-menu class="overflow-auto" style="max-height: 320px;min-width: 100%;">
       <bs-dropdown-item v-for="f in fields" @click="field = f" :label="f.text" />
@@ -66,9 +67,16 @@ const reset = () => dropdown.value = monitor.value = field.value = null
 <style scoped>
 .form-control {
   padding: 3px 32px;
-  background-image: url('@/assets/images/search.svg');
-  background-repeat: no-repeat;
-  background-position: 8px center;
+}
+
+.search-icon {
+  position: absolute;
+  top: 50%;
+  left: 8px;
+  transform: translateY(-50%);
+  font-size: 16px;
+  color: var(--bs-secondary);
+  pointer-events: none;
 }
 
 .close {

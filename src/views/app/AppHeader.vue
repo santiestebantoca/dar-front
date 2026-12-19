@@ -25,7 +25,7 @@ const info = ref(false)
       <div id="app-header-actions" />
       <!-- App Info -->
       <bs-btn-icon size="24px" color="warning" @click="info = true" class="me-md-2">
-        <bs-icon fs="20px" name="info" class="text-danger" />
+        <ILucideInfo class="text-danger" style="font-size: 20px" />
       </bs-btn-icon>
       <!-- User menu -->
       <UserWidget />

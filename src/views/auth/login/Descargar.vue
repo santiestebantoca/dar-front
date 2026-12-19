@@ -21,7 +21,7 @@ apk.get()
           </div>
         </div>
         <div class="my-3 py-3 vstack gap-3">
-          <bs-btn outline flat color="success" icon="download" :href="apk.data.link" label="Descargar para"
+          <bs-btn outline flat color="success" icon="lucide-download" :href="apk.data.link" label="Descargar para"
             class="py-3">
             <b class="ms-1">Android</b>
           </bs-btn>

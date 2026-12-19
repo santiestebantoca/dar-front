@@ -25,7 +25,6 @@ onBeforeUnmount(() => {
 //
 // wizard nav
 const wizardLabels = ['', 'Datos generales', 'Áreas que despacha', 'Grupos de intervención']
-const wizardIcon = computed(() => `${wizard.value}-circle`)
 const wizardLabel = computed(() => wizardLabels[wizard.value])
 </script>
 
@@ -37,7 +36,7 @@ const wizardLabel = computed(() => wizardLabels[wizard.value])
     </div>
     <!-- wizard steps  -->
     <div v-if="!terminated" class="hstack gap-3 mt-md-1 mb-1 mb-md-3">
-      <bs-icon :name="wizardIcon" fs="24px" class="text-success" />
+      <span class="wizard-step text-success" v-text="wizard" />
       <span class="opacity-50 fw-semibold" v-text="wizardLabel" />
     </div>
     <!-- / -->
@@ -46,3 +45,18 @@ const wizardLabel = computed(() => wizardLabels[wizard.value])
     <UserGruposForm v-else-if="wizard > 2" :id="id" v-model="wizard" end />
   </div>
 </template>
+
+<style scoped>
+.wizard-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-size: .75rem;
+  font-weight: 600;
+  line-height: 1;
+}
+</style>

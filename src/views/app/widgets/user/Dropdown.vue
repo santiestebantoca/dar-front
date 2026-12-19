@@ -8,13 +8,13 @@ const actions = computed(() => {
     {
       title: 'Cerrar sesión',
       path: { name: 'auth-logout' },
-      icon: 'box-arrow-right'
+      icon: 'lucide-log-out'
     },
     ...authUser.value?.can_impersonate || authUser.value?.is_impersonating
       ? [{
         title: 'Personificar',
         path: { name: 'auth-impersonate' },
-        icon: 'people'
+        icon: 'lucide-users'
       }]
       : []
   ]

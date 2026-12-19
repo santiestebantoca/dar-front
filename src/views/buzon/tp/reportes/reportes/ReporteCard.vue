@@ -11,7 +11,7 @@ const btns = computed(() => [
   ...!mobile.value
     ? [{
       label: all.value ? 'VER MENOS' : 'VER MÁS',
-      icon: all.value ? 'arrows-collapse' : 'arrows-expand',
+      icon: all.value ? 'lucide-shrink' : 'lucide-expand',
       class: 'text-muted',
       flat: true,
       click: () => all.value = !all.value

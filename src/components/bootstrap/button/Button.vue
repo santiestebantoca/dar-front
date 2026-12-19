@@ -46,6 +46,7 @@ const props = defineProps({
 })
 
 import { computed, watchEffect } from 'vue'
+import UIcon from '@/components/commons/unplugin-icons/UIcon.vue'
 
 const tag = computed(() => props.href
   ? 'a'
@@ -119,9 +120,9 @@ const color = computed(() => props.textColor ? props.textColor : 'inherit')
 
 <template>
   <component v-button :is="tag" :type="type" v-bind="attrs" :class="cls" @click="click">
-    <i v-if="icon" :class="'icon bi-' + icon" />
+    <UIcon v-if="icon" :name="icon" class="icon" />
     <span v-if="label" v-text="label" :class="{ small: textSmall }" />
-    <i v-if="iconRight" :class="'icon-right bi-' + iconRight" />
+    <UIcon v-if="iconRight" :name="iconRight" class="icon-right" />
     <slot />
   </component>
 </template>

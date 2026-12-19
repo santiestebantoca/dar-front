@@ -11,7 +11,7 @@ const auth = useAuthStore()
     <div>
       <div v-if="!auth.authUser.clave" class="card p-3 gap-3 ">
         <div>
-          <bs-icon name="exclamation-circle-fill" class="text-danger" />
+          <ILucideCircleAlert class="text-danger" />
         </div>
         <div class="flex-fill">
           <p><b>Operario sin clave en DAR!</b></p>
@@ -25,7 +25,7 @@ const auth = useAuthStore()
       </div>
       <div v-if="!auth.authUser.activo" class="card p-3 gap-3">
         <div>
-          <bs-icon name="exclamation-circle-fill" class="text-danger" />
+          <ILucideCircleAlert class="text-danger" />
         </div>
         <div class="flex-fill">
           <p><b>Operario no activo en DAR!</b></p>

@@ -20,7 +20,7 @@ const stage = computed(() => {
       <span v-if="level.home"> Bienvenido </span>
       <div v-else class="d-flex align-items-center">
         <router-link :class="aClasses" :to="{ name: 'buzon' }">
-          <bs-icon name="house-door" style="margin-bottom: 3px;" />
+          <ILucideHouse style="margin-bottom: 3px;" />
         </router-link>
         <template v-if="stage">
           <div class="vr h75 bg-dark" />

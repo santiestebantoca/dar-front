@@ -25,11 +25,11 @@ const collapse = id => show.value = show.value !== id ? id : null
         <p class="text-secondary">@ {{ area }}</p>
         <template v-if="id !== auth.authUser.id">
           <template v-if="mobile">
-            <bs-btn-icon icon="arrow-return-right" @click.stop="impersonate(id)" color="success" size="32px"
+            <bs-btn-icon icon="lucide-corner-down-right" @click.stop="impersonate(id)" color="success" size="32px"
               class="px-0" />
           </template>
           <template v-else>
-            <bs-btn icon="arrow-return-right" @click.stop="impersonate(id)" color="success" label="Personificar" />
+            <bs-btn icon="lucide-corner-down-right" @click.stop="impersonate(id)" color="success" label="Personificar" />
           </template>
         </template>
       </div>

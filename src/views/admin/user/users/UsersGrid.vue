@@ -49,8 +49,8 @@ const btnUp = computed(() => ({
     <!-- Add button / Pagination -->
     <div class="hstack justify-content-between">
       <!-- Add button -->
-      <bs-btn-icon v-if="mobile" @click="$emit('new')" icon="plus-lg" color="primary" />
-      <bs-btn v-else @click="$emit('new')" icon="plus-lg" color="primary" isize="14" label="Nuevo registro" outline
+      <bs-btn-icon v-if="mobile" @click="$emit('new')" icon="lucide-plus" color="primary" />
+      <bs-btn v-else @click="$emit('new')" icon="lucide-plus" color="primary" isize="14" label="Nuevo registro" outline
         rounded flat />
       <!-- Pagination -->
       <div class="hstack">

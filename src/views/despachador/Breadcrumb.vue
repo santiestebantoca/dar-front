@@ -1,5 +1,6 @@
 <script setup>
 import useDespachador from '@/stores/despachador'
+import UIcon from '@/components/commons/unplugin-icons/UIcon.vue'
 import { useRoute } from 'vue-router'
 import { ref, computed, inject, watch } from 'vue'
 
@@ -65,7 +66,7 @@ const areaOptions = computed(() => {
 const items = computed(() => {
   return [
     {
-      icon: mobile.value ? '' : 'house-door',
+      icon: mobile.value ? '' : 'lucide-house',
       label: mobile.value ? 'Inicio' : '',
       to: { name: 'index' },
     },
@@ -101,7 +102,7 @@ watch(mobile, () => show.value = false)
         <div v-if="i.divider" class="vr" />
         <li class="nav-item">
           <router-link v-if="i.to" :to="i.to" class="nav-link">
-            <bs-icon v-if="i.icon" :name="i.icon" />
+            <UIcon v-if="i.icon" :name="i.icon" />
             <span v-if="i.label" v-text="i.label" />
           </router-link>
           <bs-dropdown v-if="i.options" class="nav-item">

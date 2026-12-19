@@ -4,16 +4,16 @@ export default ref([
   {
     label: 'Usuarios',
     to: { name: 'admin-users' },
-    icon: 'people'
+    icon: 'lucide-users'
   },
   {
     label: 'Destinatarios',
     to: { name: 'admin-destinatarios' },
-    icon: 'send',
+    icon: 'lucide-send',
   },
   {
     label: 'Zonas',
     to: { name: 'admin-zonas' },
-    icon: 'puzzle'
+    icon: 'lucide-puzzle'
   }
 ])

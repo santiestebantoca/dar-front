@@ -74,12 +74,12 @@ const send = () => {
 const notifyOk = () => snackbar.add({
   text: 'Mensajes entregados.',
   color: 'success',
-  icon: 'check2-circle'
+  icon: 'lucide-circle-check'
 })
 const notifyFails = () => snackbar.add({
   text: 'Algunos mensajes no se entregaron.',
   color: 'danger',
-  icon: 'exclamation-triangle'
+  icon: 'lucide-triangle-alert'
 })
 watch(dialog, () => {
   form.value.destinatarios.clear()
@@ -93,7 +93,7 @@ const disable = computed(() => !(form.value.destinatarios.size && form.value.mes
     <div class="p-1 p-md-2 hstack">
       <bs-btn-back @click="dialog = false" />
       <h5 class="m-0">SMS</h5>
-      <bs-btn v-if="mobile" :disable="disable" icon="send" class="ms-auto py-0" size="32px" @click="send" />
+      <bs-btn v-if="mobile" :disable="disable" icon="lucide-send" class="ms-auto py-0" size="32px" @click="send" />
     </div>
     <bs-dialog-body class="p-0 vstack">
       <div class="border d-flex gap-1 gap-md-3 p-2 p-md-3 align-items-baseline" @click="para = true">
@@ -118,7 +118,7 @@ const disable = computed(() => !(form.value.destinatarios.size && form.value.mes
       <bs-btn-back @click="para = false" />
       <h5 class="m-0">Destinatarios</h5>
       <div v-if="form.destinatarios.size" class="text-nowrap ms-auto">
-        <bs-btn icon="check2" label="Listo" color="primary" flat outline @click="para = false" />
+        <bs-btn icon="lucide-check" label="Listo" color="primary" flat outline @click="para = false" />
       </div>
     </div>
     <div class="p-2">
@@ -126,7 +126,7 @@ const disable = computed(() => !(form.value.destinatarios.size && form.value.mes
       <div v-if="form.destinatarios.size" id="selection" class="py-2 hstack gap-2 flex-wrap">
         <div v-for="d in form.destinatarios" class="border bg-light-2 rounded-5 px-1 text-truncate hstack">
           <bs-btn-icon class="text-danger bg-white" flat round size="20px" @click="selDest(d)">
-            <bs-icon name="x" fs="18px" />
+            <ILucideX style="font-size:18px" />
           </bs-btn-icon>
           <span v-text="d.nombre" class="text-truncate small px-2 lh-lg fw-semibold text-dark" />
         </div>
@@ -136,9 +136,9 @@ const disable = computed(() => !(form.value.destinatarios.size && form.value.mes
         <div class="position-relative flex-fill">
           <input class="form-control" placeholder="Buscar nombre" :value="search" @input="search = $event.target.value"
             style="padding-right: 40px;" />
-          <bs-btn v-if="search" icon="x-lg" class="position-absolute end-0" @click="search = null" />
+          <bs-btn v-if="search" icon="lucide-x" class="position-absolute end-0" @click="search = null" />
         </div>
-        <bs-btn-icon :active="grupos.length" icon="grid-fill" color="success" :round="false" flat
+        <bs-btn-icon :active="grupos.length" icon="lucide-layout-grid" color="success" :round="false" flat
           @click="gruposShow = !gruposShow">
           <bs-tooltip placement="bottom" offset="0,10">Seleccionar grupos</bs-tooltip>
         </bs-btn-icon>
@@ -152,7 +152,7 @@ const disable = computed(() => !(form.value.destinatarios.size && form.value.mes
               <GrupoSelectMultiple v-model="grupos" />
             </bs-dialog-body>
             <bs-dialog-footer center>
-              <bs-btn label="Listo" icon="check2" @click="gruposShow = false" />
+              <bs-btn label="Listo" icon="lucide-check" @click="gruposShow = false" />
             </bs-dialog-footer>
           </bs-dialog>
         </template>

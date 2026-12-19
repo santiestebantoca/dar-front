@@ -4,16 +4,16 @@ export default ref([
   {
     label: 'Tablas vigiladas',
     to: { name: 'dashboard-tables' },
-    icon: 'table'
+    icon: 'lucide-table'
   },
   {
     label: 'Scripts profile',
     to: { name: 'dashboard-scripts' },
-    icon: 'code',
+    icon: 'lucide-code',
   },
   {
     label: 'SMS profile',
     to: { name: 'dashboard-sms' },
-    icon: 'chat-square-dots'
+    icon: 'lucide-message-square-more'
   }
 ])

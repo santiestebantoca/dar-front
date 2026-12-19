@@ -7,6 +7,7 @@ const props = defineProps({
 })
 
 import BsBtn from './Button.vue'
+import UIcon from '@/components/commons/unplugin-icons/UIcon.vue'
 import { computed } from 'vue'
 
 const attrs = computed(() => ({
@@ -18,7 +19,7 @@ const attrs = computed(() => ({
 
 <template>
   <bs-btn class="btn-icon" v-bind="attrs">
-    <i v-if="icon" :class="'bi bi-' + icon" />
+    <UIcon v-if="icon" :name="icon" />
     <slot />
   </bs-btn>
 </template>
@@ -31,7 +32,7 @@ const attrs = computed(() => ({
   justify-content: center;
 }
 
-i {
+.btn-icon :deep(svg) {
   display: flex;
 }
 </style>

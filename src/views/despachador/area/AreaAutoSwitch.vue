@@ -26,7 +26,7 @@ const log = computed(() => despachador.area.automatico.data)
     <label class="label">Despacho automático</label>
     <div class="hstack gap-3">
       <bs-checkbox :label="area.automatico ? 'Si' : 'No'" v-model="model" class="fw-bold mb-0 py-0" />
-      <bs-btn-icon flat @click="dialog = true" icon="clock-history" size="26px">
+      <bs-btn-icon flat @click="dialog = true" icon="lucide-history" size="26px">
         <bs-tooltip placement="bottom" offset="0,10">Historial de cambios</bs-tooltip>
       </bs-btn-icon>
     </div>

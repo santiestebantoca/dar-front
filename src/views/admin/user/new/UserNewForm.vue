@@ -47,7 +47,7 @@ const submit = () => {
     <UsernameInput v-model:error="result.errors.username" v-model:value="form.username" />
     <EmailInput v-model:error="result.errors.email" v-model:value="form.email" />
     <bs-btn :disabled="sending" class="mt-3" @click="submit" color="primary">
-      Siguiente <i class="bi-chevron-right" style="position: relative;left: 4px" />
+      Siguiente <ILucideChevronRight style="position: relative;left: 4px" />
     </bs-btn>
   </form>
 </template>

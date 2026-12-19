@@ -6,7 +6,7 @@ const actions = computed(() => [
   {
     label: 'Editar',
     to: { name: 'admin-zona-edit' },
-    icon: 'pencil',
+    icon: 'lucide-pencil',
     group: mobile.value ? 1 : 0
   },
   {
@@ -30,7 +30,7 @@ const actions = computed(() => [
       :label="label" flat />
     <bs-dropdown>
       <bs-dropdown-toggle>
-        <bs-btn-icon icon="three-dots-vertical" flat />
+        <bs-btn-icon icon="lucide-ellipsis-vertical" flat />
       </bs-dropdown-toggle>
       <bs-dropdown-menu end>
         <template v-for="{ divider, to, label, click } in actions.filter(d => d.group === 1)">

@@ -18,6 +18,7 @@ const props = defineProps({
 })
 
 import { computed } from 'vue'
+import UIcon from '@/components/commons/unplugin-icons/UIcon.vue'
 
 const disable = computed(() => props.disable ? 'disabled' : '')
 const attrs = computed(() => ({
@@ -44,7 +45,7 @@ const cls = computed(() => [
     </div>
     <component v-else-if="label || $slots.default" :is="tag" class="dropdown-item" type="button" :to="to" :href?="href"
       v-bind="attrs" :class="cls">
-      <i v-if="icon" :class="'bi-' + icon" style="font-size:16px" class="me-3" />
+      <UIcon v-if="icon" :name="icon" style="font-size:16px" class="me-3" />
       <span v-if="label" v-text="label" class="me-3" />
       <slot />
     </component>

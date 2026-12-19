@@ -35,7 +35,7 @@ const accepted = message => {
   snackbar.add({
     text: message,
     color: 'success',
-    icon: 'check2-circle'
+    icon: 'lucide-circle-check'
   })
   cerrado.value = true
   dialog.value = false
@@ -44,7 +44,7 @@ const error = message => {
   snackbar.add({
     text: message,
     color: 'danger',
-    icon: 'exclamation-triangle'
+    icon: 'lucide-triangle-alert'
   })
 }
 const hidden = () => {
@@ -64,7 +64,7 @@ const carousel = ref(0)
             class="form-control bg-transparent mb-3" placeholder="Clave de cierre" readonly>
         </bs-dialog-body>
         <bs-dialog-footer>
-          <bs-btn :disabled="!claveCierre || sending || cerrado" color="primary" icon="check2" label="CERRAR"
+          <bs-btn :disabled="!claveCierre || sending || cerrado" color="primary" icon="lucide-check" label="CERRAR"
             @click="submit" />
           <div class="mx-auto" />
           <InfoData :data="[{ text: 'FOLIO', value: folio }, { text: 'SERVICIO', value: reporte?.telefono || '#' }]" />

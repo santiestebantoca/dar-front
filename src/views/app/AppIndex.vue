@@ -1,6 +1,7 @@
 <script setup>
 import Header from './AppHeader.vue'
 import useAuthStore from '@/stores/auth'
+import UIcon from '@/components/commons/unplugin-icons/UIcon.vue'
 import { computed } from 'vue'
 
 const auth = useAuthStore()
@@ -11,21 +12,21 @@ const actions = computed(() => {
       ? [{
         label: 'Administrador',
         to: { name: 'admin' },
-        icon: 'gear',
+        icon: 'lucide-settings',
         class: 'btn-info'
       }] : [],
     ...despachador
       ? [{
         label: 'Despachador',
         to: { name: 'despachador' },
-        icon: 'list-check',
+        icon: 'lucide-list-checks',
         class: 'btn-primary'
       }] : [],
     ...admin
       ? [{
         label: 'Dashboard',
         to: { name: 'dashboard' },
-        icon: 'speedometer2',
+        icon: 'lucide-gauge',
         class: 'btn-secondary'
       }] : []
   ]
@@ -44,7 +45,7 @@ const actions = computed(() => {
           <h4 class="bg-light p-3 text-primary-emphasis">INICIO</h4>
           <template v-for="action in actions">
             <router-link :to="action.to" class="btn text-white p-3 w-100" :class="action.class">
-              <bs-icon :name="action.icon" fs="48px" />
+              <UIcon :name="action.icon" style="font-size: 48px" />
               <div class="mt-2 lead" v-text="action.label" />
             </router-link>
           </template>

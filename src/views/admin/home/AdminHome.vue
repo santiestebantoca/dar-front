@@ -12,7 +12,7 @@ watchEffect(() => title.value = xlDown.value ? 'Administración' : '')
     <div class="links d-xl-none">
       <bs-btn v-for="_ in nav" color="primary" flat class="link" :to="_.to" @click="$emit('hide')" :label="_.label" />
     </div>
-    <i class="bi-gear logo d-none d-xl-block" />
+    <ILucideSettings class="logo d-none d-xl-block" />
   </div>
 </template>
 
@@ -28,6 +28,7 @@ watchEffect(() => title.value = xlDown.value ? 'Administración' : '')
   font-size: 4rem;
   text-align: center;
   color: var(--bs-gray-300);
+  margin: 0 auto;
 }
 
 .links {

@@ -16,7 +16,7 @@ const reset = () => value.value = null
     <!-- <input autofocus class="form-control" placeholder="Buscar usuario" v-model="value" v-if="!disabled" /> -->
     <input autofocus class="form-control" placeholder="Buscar usuario" :value="value"
       @input="value = $event.target.value" v-if="!disabled" />
-    <bs-btn v-if="value" icon="x-lg" @click="reset" class="position-absolute top-0 end-0" />
+    <bs-btn v-if="value" icon="lucide-x" @click="reset" class="position-absolute top-0 end-0" />
   </div>
 </template>
 

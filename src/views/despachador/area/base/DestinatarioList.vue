@@ -70,9 +70,10 @@ const vDrag = {
 <template>
   <div :class="{ mobile, large: !mobile }">
     <div class="search">
+      <ILucideSearch v-if="!mobile" class="search-icon" />
       <input class="form-control" placeholder="Buscar <coma para combinar>" :value="search"
         @input="search = $event.target.value" />
-      <bs-btn-icon :active="grupos.length" icon="grid-fill" color="success" :round="false" flat outline
+      <bs-btn-icon :active="grupos.length" icon="lucide-layout-grid" color="success" :round="false" flat outline
         @click="gruposShow = !gruposShow">
         <bs-tooltip placement="bottom" offset="0,10">Seleccionar grupos</bs-tooltip>
       </bs-btn-icon>
@@ -86,7 +87,7 @@ const vDrag = {
             <GrupoSelectMultiple v-model="grupos" />
           </bs-dialog-body>
           <bs-dialog-footer center>
-            <bs-btn label="Listo" icon="check2" @click="gruposShow = false" />
+            <bs-btn label="Listo" icon="lucide-check" @click="gruposShow = false" />
           </bs-dialog-footer>
         </bs-dialog>
       </template>
@@ -149,28 +150,19 @@ const vDrag = {
   padding-left: var(--serach-form-control-padding-left);
 }
 
-.search::before {
-  content: var(--search-before-content);
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  left: 1rem;
-  width: 16px;
-  height: 16px;
-  background-image: url('@/assets/images/search.svg');
-  background-repeat: no-repeat;
-  background-position: center;
-  opacity: .7;
-}
-
 .form-control::placeholder {
   opacity: .7;
 }
 
 .search-icon {
   position: absolute;
-  top: 16px;
-  left: 16px;
+  top: 50%;
+  left: 1rem;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  opacity: .7;
+  pointer-events: none;
 }
 
 .py-c {

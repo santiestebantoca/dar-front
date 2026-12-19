@@ -11,7 +11,7 @@ const btns = computed(() => [
   ...!mobile.value
     ? [{
       label: all.value ? 'VER MENOS' : 'VER MÁS',
-      icon: all.value ? 'arrows-collapse' : 'arrows-expand',
+      icon: all.value ? 'lucide-shrink' : 'lucide-expand',
       class: 'text-muted',
       flat: true,
       click: () => all.value = !all.value
@@ -76,7 +76,7 @@ const RedSString = reporte => {
           <label>SMS</label>
           <div class="mb-2 d-md-none" />
           <div v-for="enfecha in reporte.enfecha" class="data ms-2 d-md-inline-block">
-            <bs-icon name="arrow-return-right" class="return-icon" />
+            <ILucideCornerDownRight class="return-icon" />
             <span v-text="enfecha.slice(0, -3)" />
           </div>
         </div>

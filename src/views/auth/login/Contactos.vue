@@ -8,7 +8,7 @@ const model = defineModel()
     <bs-dialog-body>
       <div class="hstack gap-3 my-3">
         <bs-btn-icon class="bg-info mb-auto mx-1">
-          <bs-icon name="person" style="color:var(--bs-light)" fs="1.7rem" />
+          <ILucideUser style="color:var(--bs-light); font-size: 1.7rem" />
         </bs-btn-icon>
         <div>
           <h6 class="fw-semibold">Oney Rodríguez Crespo</h6>
@@ -20,7 +20,7 @@ const model = defineModel()
       </div>
       <!-- <div class="hstack gap-3 my-3">
         <bs-btn-icon class="bg-info mb-auto mx-1">
-          <bs-icon name="person" style="color:var(--bs-light)" fs="1.7rem" />
+          <ILucideUser style="color:var(--bs-light); font-size: 1.7rem" />
         </bs-btn-icon>
         <div>
           <h6 class="fw-semibold">Yosey Escalona Hernández</h6>

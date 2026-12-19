@@ -55,7 +55,7 @@ watch(value, () => error.value = null)
             <span v-text="clave" /> <br>
             <span class="small text-success" v-text="caption" />
           </div>
-          <bs-btn-icon v-if="history" color="danger" @click.stop="claves.history.del(id)" icon="x" flat size="30px"
+          <bs-btn-icon v-if="history" color="danger" @click.stop="claves.history.del(id)" icon="lucide-x" flat size="30px"
             class="ms-auto d-hover" />
         </a>
       </li>

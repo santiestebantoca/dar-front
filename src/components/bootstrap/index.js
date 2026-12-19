@@ -13,7 +13,6 @@ import {
   ButtonSave, ButtonCancel, ButtonSaveCancel, ButtonAccept, ButtonSend, ButtonReset, ButtonMinimize
 } from './button/index'
 import Collapse from './Collapse.vue'
-import Icon from './icons/Icon.vue'
 import { Checkbox, Switch, Radio, Select } from './form/index'
 import Popover from './Popover.vue'
 import { List, ListHeader } from './list/index'
@@ -69,8 +68,6 @@ export default {
     app.component('bsTable', Table)
     app.component('bsTableTh', TableTh)
     app.component('bsTableScroller', TableScroller)
-    // bs-icon
-    app.component('bsIcon', Icon)
     // bs-*
     app.component('bsOffcanvas', Offcanvas)
     app.component('bsSpinner', Spinner)

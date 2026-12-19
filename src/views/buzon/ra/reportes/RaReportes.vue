@@ -21,21 +21,21 @@ const data = computed(() => store.data)
 const btns = computed(() => {
   return [
     {
-      icon: 'funnel',
+      icon: 'lucide-funnel',
       label: 'Filtrar',
       active: store.filter.on,
       disable: !store.data.length,
       action: () => modal.value.filter = true
     },
     {
-      icon: 'sort-up',
+      icon: 'lucide-arrow-up-narrow-wide',
       label: 'Ordenar',
       active: store.order.on,
       disable: !store.data.length,
       action: () => modal.value.order = true
     },
     {
-      icon: 'arrow-clockwise',
+      icon: 'lucide-refresh-cw',
       label: 'Actualizar',
       cls: { 'outdated': outdated.value },
       action: actualizar

@@ -8,13 +8,13 @@ const actions = computed(() => {
     {
       title: 'Cerrar sesión',
       path: { name: 'auth-logout' },
-      icon: 'box-arrow-right'
+      icon: 'lucide-log-out'
     },
     ...authUser.value?.can_impersonate || authUser.value?.is_impersonating
       ? [{
         title: 'Personificar',
         path: { name: 'auth-impersonate' },
-        icon: 'people'
+        icon: 'lucide-users'
       }]
       : []
   ]
@@ -29,7 +29,7 @@ const dialog = ref(null)
     <bs-btn @click="dialog = !dialog" class="btn-header" flat>
       <img src="@/assets/images/user.png" width="22" height="22" class="me-2">
       <span class="text-truncate pe-2" v-text="authUser.name" />
-      <bs-icon name="box-arrow-up-right" class="ms-auto" />
+      <ILucideExternalLink class="ms-auto" />
     </bs-btn>
     <bs-dialog v-model="dialog" fullSmDown>
       <bs-dialog-header label="Usuario" />

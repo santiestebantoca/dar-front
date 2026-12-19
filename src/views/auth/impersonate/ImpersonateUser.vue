@@ -32,13 +32,13 @@ const impersonate = () => auth.impersonate.post()
     <template v-if="mobile">
       <Teleport v-if="target" to="#app-footer-content">
         <div class="bg-light hstack justify-content-center">
-          <bs-btn-footer label="Usuario anterior" icon="arrow-return-left" @click="impersonate" />
+          <bs-btn-footer label="Usuario anterior" icon="lucide-corner-down-left" @click="impersonate" />
         </div>
       </Teleport>
     </template>
     <template v-else>
       <div class="mt-4">
-        <bs-btn color="primary" label="Usuario anterior" icon="arrow-return-left" @click="impersonate" />
+        <bs-btn color="primary" label="Usuario anterior" icon="lucide-corner-down-left" @click="impersonate" />
       </div>
     </template>
   </template>

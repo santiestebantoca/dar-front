@@ -22,9 +22,9 @@ const _class = computed(() => {
 
 <template>
   <div class="hstack gap-1 px-1 text-white small" :class="_class" style="height:26px">
-    <span v-if="success" class="icon icon-success" />
-    <span v-if="warning" class="icon icon-warning" />
-    <span v-if="danger" class="icon icon-danger" />
+    <ILucideArrowUp v-if="success" class="icon" />
+    <ILucideTriangleAlert v-if="warning" class="icon" />
+    <ILucideArrowDown v-if="danger" class="icon" />
     <span v-if="label" v-text="label" />
     <span v-text="value" class="mx-1" />
   </div>
@@ -32,23 +32,9 @@ const _class = computed(() => {
 
 <style scoped>
 .icon {
-  height: 100%;
   width: 14px;
-  background-repeat: no-repeat;
-  background-size: contain;
-}
-
-.icon-success {
-  background-image: url("@/assets/images/icon_up.svg");
-}
-
-.icon-warning {
-  /* background-image: url("@/assets/icon_unusual.svg"); */
-  background-image: url("@/assets/images/icon_warning.svg");
-}
-
-.icon-danger {
-  background-image: url("@/assets/images/icon_down.svg");
+  height: 14px;
+  flex-shrink: 0;
 }
 
 .secondary {

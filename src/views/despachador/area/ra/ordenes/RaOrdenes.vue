@@ -104,12 +104,12 @@ function despachar() {
 const notifyOk = () => snackbar.add({
   text: 'Despachos completados.',
   color: 'success',
-  icon: 'check2-circle'
+  icon: 'lucide-circle-check'
 })
 const notifyFails = () => snackbar.add({
   text: 'Algunos despachos no se completaron.',
   color: 'danger',
-  icon: 'exclamation-triangle'
+  icon: 'lucide-triangle-alert'
 })
 const label = computed(() => ordenes.orderObj.field + ' (' + ordenes.orderObj.direction + ')')
 const despacharBtn = computed(() => ({
@@ -148,7 +148,7 @@ const header = inject('layout:header')
           <bs-btn-close sm @click="selectBar.close()" />
           <span v-text="selectBar.text" style="width: 140px;" />
           <bs-btn style="padding:3px 12px" color="primary" @click="destinatariosDialog = true" label="Enviar a"
-            icon="people" />
+            icon="lucide-users" />
         </div>
       </template>
       <template v-else>
@@ -157,13 +157,13 @@ const header = inject('layout:header')
             <div class="border checkbox-pad rounded-2">
               <bs-checkbox flat label="Despachados" compact v-model="ordenes.showAll" class="checkbox" />
             </div>
-            <bs-btn-icon icon="three-dots-vertical" flat size="32px" class="ms-auto d-md-none"
+            <bs-btn-icon icon="lucide-ellipsis-vertical" flat size="32px" class="ms-auto d-md-none"
               @click="showOS = !showOS" />
           </div>
           <div class="grid-item-2">
             <bs-dropdown>
               <bs-dropdown-toggle>
-                <bs-btn icon="sort-down-alt" style="padding:3px 12px" size="32px" :label="label" class="text-nowrap" />
+                <bs-btn icon="lucide-arrow-down-wide-narrow" style="padding:3px 12px" size="32px" :label="label" class="text-nowrap" />
               </bs-dropdown-toggle>
               <bs-dropdown-menu>
                 <bs-dropdown-item v-for="field in orderFields" @click="order(field)" :label="field" />

@@ -30,7 +30,7 @@ const to = ref({
       </div>
       <div class="col-auto">
         <router-link :to="to.sms">
-          <i class="bi-envelope-fill text-primary-emphasis" />
+          <ILucideMail class="text-primary-emphasis" />
         </router-link>
       </div>
     </div>

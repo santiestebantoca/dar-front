@@ -33,7 +33,7 @@ const drop = async ({ dataTransfer }) => {
       snackbar.add({
         text: d.nombre + ' ya estaba asignado en ' + destino,
         color: 'danger',
-        icon: 'exclamation-triangle'
+        icon: 'lucide-triangle-alert'
       })
     } else paramsList.push([d.nombre, { ...params, destinatario_id: d.id }])
   })
@@ -41,7 +41,7 @@ const drop = async ({ dataTransfer }) => {
     const notify = nombre => snackbar.add({
       text: nombre + ' se asignó en ' + destino,
       color: 'success',
-      icon: 'check2-circle'
+      icon: 'lucide-circle-check'
     })
     loading.value++
     await Promise.all(paramsList.map(([n, d]) => asignacion.post(d).then(() => notify(n))))

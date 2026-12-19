@@ -70,7 +70,7 @@ const remove = async () => {
         </div>
       </div>
       <div v-if="show">
-        <bs-btn-icon icon="trash" color="danger" flat style="font-size:20px" title="Eliminar asignación"
+        <bs-btn-icon icon="lucide-trash-2" color="danger" flat style="font-size:20px" title="Eliminar asignación"
           @click="remove" />
       </div>
     </div>

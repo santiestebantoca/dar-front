@@ -72,10 +72,10 @@ watch(() => form.value.no_area, () => form.value.territorio = form.value.area = 
       </form>
       <input v-else :value="monitor" readonly class="form-control" @click.stop="dropdown = true">
     </div>
-    <bs-btn-icon icon="search" flat :disabled="!direct" @click="submit" class="btn-1" />
+    <bs-btn-icon icon="lucide-search" flat :disabled="!direct" @click="submit" class="btn-1" />
     <bs-btn-close v-if="filtered" @click="reset" class="btn-2" />
     <bs-dropdown-toggle auto="outside" v-model="dropdown">
-      <bs-btn-icon icon="sliders2" flat class="btn-3" />
+      <bs-btn-icon icon="lucide-sliders-horizontal" flat class="btn-3" />
     </bs-dropdown-toggle>
     <bs-dropdown-menu class="p-3 w-100">
       <form @submit.prevent>

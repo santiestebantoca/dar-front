@@ -42,7 +42,7 @@ watch([start, end], () => error.value = null)
   <div class="hstack gap-1">
     <bs-dropdown>
       <bs-dropdown-toggle>
-        <bs-btn flat icon="three-dots-vertical" class="px-1" />
+        <bs-btn flat icon="lucide-ellipsis-vertical" class="px-1" />
       </bs-dropdown-toggle>
       <bs-dropdown-menu>
         <bs-dropdown-item @click="setRange(1)">Este mes</bs-dropdown-item>

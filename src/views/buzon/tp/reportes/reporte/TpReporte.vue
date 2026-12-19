@@ -58,7 +58,7 @@ const init = () => {
     snackbar.add({
       text: 'Avería no existe',
       color: 'danger',
-      icon: 'exclamation-triangle-fill'
+      icon: 'lucide-triangle-alert'
     })
     loading.value++
     useStore().reportes

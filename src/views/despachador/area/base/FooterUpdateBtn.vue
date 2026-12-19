@@ -3,7 +3,7 @@ const props = defineProps({ outdated: Boolean })
 </script>
 
 <template>
-  <bs-btn-footer label="Actualizar" icon="arrow-clockwise" :class="{ outdated }" />
+  <bs-btn-footer label="Actualizar" icon="lucide-refresh-cw" :class="{ outdated }" />
 </template>
 
 <style scoped>

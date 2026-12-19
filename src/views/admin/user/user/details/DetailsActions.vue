@@ -9,7 +9,7 @@ const actions = computed(() => [
   {
     label: 'Editar',
     to: { name: 'admin-user-edit' },
-    icon: 'pencil',
+    icon: 'lucide-pencil',
     group: mobile.value ? 1 : 0
   },
   {
@@ -48,7 +48,7 @@ const actions = computed(() => [
       :label="label" flat />
     <bs-dropdown>
       <bs-dropdown-toggle>
-        <bs-btn-icon icon="three-dots-vertical" flat>
+        <bs-btn-icon icon="lucide-ellipsis-vertical" flat>
           <bs-tooltip placement="bottom" offset="0,10">Más opciones</bs-tooltip>
         </bs-btn-icon>
       </bs-dropdown-toggle>
