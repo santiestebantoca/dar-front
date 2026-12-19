@@ -1,8 +1,8 @@
 import { ref, computed, watch } from 'vue'
 
-export default function usePagination() {
+export default function usePagination(baseSize = 10) {
     const page_ = ref(1) // current page
-    const base = ref(10) // rows per page
+    const base = ref(baseSize) // rows per page
     const total = ref(0) // total number of rows to paginate
     const pages = computed(() => Math.ceil(total.value / base.value) || 1)
     watch(pages, val => (page_.value > val) && (page_.value = val))

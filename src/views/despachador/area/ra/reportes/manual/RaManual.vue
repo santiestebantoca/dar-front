@@ -57,35 +57,65 @@ const orderFields = ref([
   'problema',
   'grupo'
 ])
-const defaultOrderObj = { field: 'folio', direction: 'asc' }
-watch(() => reportes.showAll, () => selection.value.reportes = [])
-watch(destinatariosDialog, to => !to && (selection.value.destinatarios = []))
-watch(search, to => {
-  reportes.search = to
-  selection.value.reportes = [] // That is the normal behavior of google
-})
-
-reportes.orderObj = defaultOrderObj
-reportes.search = null // to clear previous searches
+const defaultOrderObj = { field: 'folio', direction: 'desc' }
 const ready = ref(false)
+let searchTimer = null
 const actualizar = () => {
   loading.value++
   reportes.get(area.value.id)
     .then(() => ready.value = true)
     .finally(() => loading.value--)
 }
+reportes.orderObj = defaultOrderObj
+reportes.search = null // to clear previous searches
+reportes.page.first()
 actualizar()
+watch(() => reportes.showAll, () => {
+  selection.value.reportes = []
+  if (!ready.value) return
+  reportes.page.first()
+  actualizar()
+})
+watch(destinatariosDialog, to => !to && (selection.value.destinatarios = []))
+watch(search, to => {
+  reportes.search = to
+  selection.value.reportes = [] // That is the normal behavior of google
+  if (!ready.value) return
+  clearTimeout(searchTimer)
+  searchTimer = setTimeout(() => {
+    reportes.page.first()
+    actualizar()
+  }, 300)
+})
+watch(() => reportes.orderObj, () => {
+  if (!ready.value) return
+  reportes.page.first()
+  actualizar()
+})
 function order(field) {
   let obj
   if (reportes.orderObj.field === field) {
-    if (reportes.orderObj.direction === null)
-      obj = { field: field, direction: 'asc' }
     if (reportes.orderObj.direction === 'asc')
       obj = { field: field, direction: 'desc' }
-    if (reportes.orderObj.direction === 'desc')
+    else if (reportes.orderObj.direction === 'desc' && field !== defaultOrderObj.field)
       obj = defaultOrderObj
+    else
+      obj = { field: field, direction: 'asc' }
   } else obj = { field: field, direction: 'asc' }
   reportes.orderObj = obj
+}
+const pagination = computed(() => reportes.page.text)
+const prevPage = () => {
+  if (reportes.page.prevDisabled) return
+  reportes.page.prev()
+  selection.value.reportes = []
+  actualizar()
+}
+const nextPage = () => {
+  if (reportes.page.nextDisabled) return
+  reportes.page.next()
+  selection.value.reportes = []
+  actualizar()
 }
 function despachar() {
   const data = []
@@ -110,12 +140,12 @@ function despachar() {
 const notifyOk = () => snackbar.add({
   text: 'Despachos completados.',
   color: 'success',
-  icon: 'check2-circle'
+  icon: 'lucide-circle-check'
 })
 const notifyFails = () => snackbar.add({
   text: 'Algunos despachos no se completaron.',
   color: 'danger',
-  icon: 'exclamation-triangle'
+  icon: 'lucide-triangle-alert'
 })
 const label = computed(() => reportes.orderObj.field + ' (' + reportes.orderObj.direction + ')')
 //
@@ -127,7 +157,10 @@ const outdated = ref(null)
 const checkOutdated = () => (Date.now() - (reportes.status.updated || Date.now())) > 60000
 const interval = setInterval(() => outdated.value = checkOutdated(), 10000)
 watch(() => reportes.status.updated, () => outdated.value = false)
-onBeforeUnmount(() => clearInterval(interval))
+onBeforeUnmount(() => {
+  clearInterval(interval)
+  clearTimeout(searchTimer)
+})
 //
 // Overview new selection bar logic & floating feature
 const selectBar = ref({
@@ -150,8 +183,13 @@ const header = inject('layout:header')
     <!-- Actualizar Buttons -->
     <template v-if="mobile">
       <Teleport v-if="target" to="#app-footer-content">
-        <div class="bg-light-2 hstack justify-content-center" style="padding: 2px;">
+        <div class="bg-light-2 hstack justify-content-between" style="padding: 2px 8px;">
           <FooterUpdateBtn @click="actualizar" :outdated="outdated" />
+          <div class="hstack gap-1">
+            <span class="small text-muted" v-text="pagination" />
+            <bs-btn-pg-down :disable="reportes.page.prevDisabled" @click="prevPage()" flat />
+            <bs-btn-pg-up :disable="reportes.page.nextDisabled" @click="nextPage()" flat />
+          </div>
         </div>
       </Teleport>
     </template>
@@ -162,7 +200,7 @@ const header = inject('layout:header')
           <bs-btn-close sm @click="selectBar.close()" />
           <span v-text="selectBar.text" style="width: 140px;" />
           <bs-btn style="padding:3px 12px" color="primary" @click="destinatariosDialog = true" label="Enviar a"
-            icon="people" />
+            icon="lucide-users" />
         </div>
       </template>
       <template v-else>
@@ -171,13 +209,13 @@ const header = inject('layout:header')
             <div class="border checkbox-pad rounded-2">
               <bs-checkbox flat label="Despachados" compact v-model="reportes.showAll" class="checkbox" />
             </div>
-            <bs-btn-icon icon="three-dots-vertical" flat size="32px" class="ms-auto d-md-none"
+            <bs-btn-icon icon="lucide-ellipsis-vertical" flat size="32px" class="ms-auto d-md-none"
               @click="showOS = !showOS" />
           </div>
           <div class="grid-item-2">
             <bs-dropdown>
               <bs-dropdown-toggle>
-                <bs-btn icon="sort-down-alt" style="padding:3px 12px" size="32px" :label="label" class="text-nowrap" />
+                <bs-btn icon="lucide-arrow-down-wide-narrow" style="padding:3px 12px" size="32px" :label="label" class="text-nowrap" />
               </bs-dropdown-toggle>
               <bs-dropdown-menu>
                 <bs-dropdown-item v-for="field in orderFields" @click="order(field)" :label="field" />
@@ -190,6 +228,11 @@ const header = inject('layout:header')
         </div>
       </template>
     </Overview>
+    <div v-if="!mobile" class="hstack justify-content-end gap-2 px-2 pt-1">
+      <span class="small text-muted" v-text="pagination" />
+      <bs-btn-pg-down :disable="reportes.page.prevDisabled" @click="prevPage()" flat />
+      <bs-btn-pg-up :disable="reportes.page.nextDisabled" @click="nextPage()" flat />
+    </div>
     <div class="p-1">
       <ReporteCard v-for="reporte in reportes.data" :reporte="reporte" :key="reporte.id" v-model="selection.reportes"
         class="mb-1" />

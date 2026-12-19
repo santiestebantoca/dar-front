@@ -1,15 +1,12 @@
 import axios from './axios'
-import { tidy, mutate, filter, arrange, desc } from '@tidyjs/tidy'
-import { ref, computed } from 'vue'
+import { tidy, mutate } from '@tidyjs/tidy'
+import { ref, computed, reactive } from 'vue'
 import { defineStore } from 'pinia'
 import { prettyAge } from '@/assets/dar'
+import usePagination from '../use/usePagination'
 
 const useDespachos = defineStore('tp-despachos', () => {
-  const processed = ref([]) // list of dispatched elements (for UI purpose)
   const fails = ref([]) // list of failed dispatch attempts
-  function setProcessed(data) {
-    if (!processed.value.includes(data)) processed.value.push(data)
-  }
   function setFails(data) {
     fails.value.push(data)
   }
@@ -33,12 +30,11 @@ const useDespachos = defineStore('tp-despachos', () => {
     return axios
       .post('/tp/despachado', data)
       .then(res => {
-        if (res.data === '1') setProcessed(data.averia_id)
-        else setFails({ ...data, time: Date.now() })
+        if (res.data !== '1') setFails({ ...data, time: Date.now() })
         return res.data
       })
   }
-  return { processed, fails, get, put, post }
+  return { fails, get, put, post }
 })
 
 export default defineStore('tp-reportes', () => {
@@ -49,11 +45,14 @@ export default defineStore('tp-reportes', () => {
   })
   const despachos = useDespachos()
   const data_ = ref(null) // data from server API
-  const showAll = ref(false) // special filter
+  const showAll = ref(true) // special filter
   const search = ref(false) // special filter
   const count = ref({ all: 0, dispatched: 0, notDispatched: 0 })
   const update = ref(0)
-  const orderObj = ref({ field: null, direction: 'asc' })
+  const orderObj = ref({ field: 'id', direction: 'asc' })
+  const page = reactive(usePagination(20))
+  const areaId = ref(null)
+  const orderMap = { alarma: 'codigos_de_alarma' }
   function setData(_data) {
     data_.value = _data.data.map(d => ({
       id: d[0],
@@ -72,15 +71,31 @@ export default defineStore('tp-reportes', () => {
       piezas: d[13],
       despachado: d[14]
     }))
-    count.value.all = data_.value.length
-    count.value.dispatched = data_.value.filter(d => d.despachado > 0).length
-    count.value.notDispatched = count.value.all - count.value.dispatched
+    const counts = _data.counts || {}
+    count.value.all = counts.all !== undefined ? counts.all : data_.value.length
+    count.value.notDispatched = counts.notDispatched !== undefined
+      ? counts.notDispatched
+      : data_.value.filter(d => !(d.despachado > 0)).length
+    count.value.dispatched = count.value.all - count.value.notDispatched
+    page.total = _data.total !== undefined ? _data.total : data_.value.length
     update.value++
   }
   function get(area_id) {
+    if (area_id !== undefined) areaId.value = area_id
     status.value.loading = true
+    const params = { area_id: areaId.value, limit: page.range }
+    if (orderObj.value.field) {
+      params.order = orderMap[orderObj.value.field] || orderObj.value.field
+      params.direction = orderObj.value.direction
+    }
+    if (search.value) {
+      const field = search.value.field
+      params.search_field = field
+      params.search_value = search.value.value
+    }
+    if (!showAll.value) params.dispatched = 0
     return axios
-      .get(`/tp/reportes?area_id=${area_id}`)
+      .get('/tp/reportes', { params })
       .then(res => {
         setData(res.data)
         status.value.loaded = true
@@ -89,24 +104,6 @@ export default defineStore('tp-reportes', () => {
       .catch(() => { })
       .finally(() => status.value.loading = false)
   }
-  const data = computed(() => {
-    const filters = []
-    if (!showAll.value)
-      filters.push(filter(d => !d.despachado || despachos.processed.includes(d.id)))
-    if (search.value) {
-      const f = search.value.field
-      const s = search.value.value.toUpperCase()
-      filters.push(filter(d => String(d[f]).toUpperCase().includes(s)))
-    }
-    return tidy(
-      data_.value || [],
-      ...filters,
-      ...(orderObj.value.field
-        ? orderObj.value.direction === 'asc'
-          ? [arrange([orderObj.value.field])]
-          : [arrange([desc(orderObj.value.field)])]
-        : [])
-    )
-  })
-  return { data, status, showAll, search, count, update, orderObj, get, despachos }
+  const data = computed(() => data_.value || [])
+  return { data, status, showAll, search, count, update, orderObj, page, get, despachos }
 })
