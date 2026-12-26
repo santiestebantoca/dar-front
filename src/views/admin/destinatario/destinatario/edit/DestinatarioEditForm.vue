@@ -1,8 +1,8 @@
 <script setup>
 const props = defineProps(['id', 'back'])
 
-import useHandleSubmit from '@/use/useHandleSubmit.js'
-import useStore from '@/stores/admin-destinatarios'
+import { useAdminDestinatarioUpdate } from '@/stores/admin-destinatarios'
+import { mapearErroresValidacion } from '@/lib/validacion'
 import NombreInput from '../../base/inputs/DestinatarioNombreInput.vue'
 import ApellidosInput from '../../base/inputs/DestinatarioApellidosInput.vue'
 import TelefonoInput from '../../base/inputs/DestinatarioTelefonoInput.vue'
@@ -10,10 +10,10 @@ import CorreoInput from '../../base/inputs/DestinatarioCorreoInput.vue'
 import PinInput from '../../base/inputs/DestinatarioPinInput.vue'
 import ClaveInput from '../../base/inputs/DestinatarioClaveInput.vue'
 import ActiveCheck from '../../base/inputs/DestinatarioActiveCheck.vue'
-import { ref, watch } from 'vue'
+import { ref, watch, inject } from 'vue'
 
-const process = useHandleSubmit()
-const store = useStore()
+const detalle = inject('admin-destinatarios:detalle')
+const { mutateAsync: actualizar } = useAdminDestinatarioUpdate()
 const sending = ref(false)
 const form = ref({
   nombre: null,
@@ -25,7 +25,8 @@ const form = ref({
   activo: null,
 })
 const result = ref({ errors: {} })
-watch(() => store.destinatario.data, d => {
+watch(() => detalle.destinatario.value, d => {
+  if (!d) return
   form.value = {
     nombre: d.nombre,
     apellidos: d.apellidos,
@@ -44,18 +45,17 @@ const validate = () => {
   result.value = { errors }
   return !Object.keys(errors).length
 }
-const submit = () => {
+const submit = async () => {
   if (!validate()) return
   sending.value = true
-  store.destinatario.put({ id: props.id, data: form.value })
-    .then(res => process.PUT(res.data,
-      () => {
-        store.destinatario.get(props.id)
-        store.destinatarios.get()
-        props.back()
-      },
-      errors => result.value.errors = errors))
-    .finally(() => sending.value = false)
+  try {
+    await actualizar({ id: props.id, data: form.value })
+    props.back()
+  } catch (err) {
+    result.value.errors = mapearErroresValidacion(err)
+  } finally {
+    sending.value = false
+  }
 }
 </script>
 

@@ -2,29 +2,21 @@
 const value = defineModel()
 const props = defineProps({ orden: Object })
 
-import useOrdenesStore from '@/stores/despachador-ra-ordenes'
+import { useRaDespachadoOsQuery, useRaDespachadoOsUpdate } from '@/stores/ra'
 import BloqueDespachos from '../../base/BloqueDespachos.vue'
-import { ref, watch } from 'vue'
+import { ref, computed } from 'vue'
 
-const ordenes = useOrdenesStore()
-const despachos = ref(null)
+const params = computed(() => ({
+  idorden: props.orden.idorden,
+  idregion: props.orden.idregion,
+}))
 const show = ref(false)
-watch(() => ordenes.update, () => show.value && getDespachos())
-watch(show, show => {
-  if (show) {
-    despachos.value = null
-    getDespachos()
-  }
-})
-const getDespachos = () => {
+const query = useRaDespachadoOsQuery(params, () => show.value)
+const { mutateAsync: actualizarDespacho } = useRaDespachadoOsUpdate()
+const despachos = computed(() => show.value ? (query.despachos.value ?? null) : null)
+const mute = async telefono => {
   const { idorden, idregion } = props.orden
-  ordenes.despachos.get({ idorden, idregion })
-    .then(res => despachos.value = res)
-}
-const mute = telefono => {
-  const { idorden, idregion } = props.orden
-  ordenes.despachos.put({ idorden, idregion, telefono })
-    .then(() => getDespachos())
+  await actualizarDespacho({ idorden, idregion, telefono })
 }
 </script>
 

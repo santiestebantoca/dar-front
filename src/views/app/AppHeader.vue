@@ -1,12 +1,11 @@
-<script setup>
-const props = defineProps({ title: { default: "DAR" } })
-
+<script setup lang="ts">
 import AppInfo from '@/views/app/AppInfo.vue'
 import UserWidget from './widgets/user/Dropdown.vue'
-import { ref, inject } from 'vue'
+import { ref, inject, type ComputedRef } from 'vue'
 
-const mobile = inject('app:mobile')
-//
+withDefaults(defineProps<{ title?: string }>(), { title: 'DAR' })
+
+const mobile = inject<ComputedRef<boolean>>('app:mobile')
 const info = ref(false)
 </script>
 
@@ -24,9 +23,9 @@ const info = ref(false)
       <!-- right -->
       <div id="app-header-actions" />
       <!-- App Info -->
-      <bs-btn-icon size="24px" color="warning" @click="info = true" class="me-md-2">
+      <BButton variant="link" class="link-warning me-md-2 wh-34" aria-label="Información" @click="info = true">
         <ILucideInfo class="text-danger" style="font-size: 20px" />
-      </bs-btn-icon>
+      </BButton>
       <!-- User menu -->
       <UserWidget />
     </div>

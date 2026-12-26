@@ -1,10 +1,10 @@
-<script setup>
+<script setup lang="ts">
 import { useRoute } from 'vue-router'
-import { ref, computed } from 'vue'
+import { computed } from 'vue'
 
 const route = useRoute()
-const aClasses = ref('px-2 text-decoration-none text-reset')
-const level = computed(() => ({ home: route.name === "buzon-home" }))
+const aClasses = 'px-2 text-decoration-none text-reset'
+const level = computed(() => ({ home: route.name === 'buzon-home' }))
 const stage = computed(() => {
   if (route.matched.some(r => r.name === 'buzon-ra-reportes'))
     return { key: 'RA Reportes', values: [{ to: { name: 'buzon-tp-reportes' }, label: 'TP Reportes' }] }
@@ -24,14 +24,14 @@ const stage = computed(() => {
         </router-link>
         <template v-if="stage">
           <div class="vr h75 bg-dark" />
-          <bs-dropdown>
-            <bs-dropdown-toggle>
-              <span class="px-2 dropdown-toggle" type="button" v-text="stage.key" />
-            </bs-dropdown-toggle>
-            <bs-dropdown-menu class="shadow" style="min-width:200px">
-              <bs-dropdown-item v-for="{ to, label } in stage.values" :to="to" :label="label" />
-            </bs-dropdown-menu>
-          </bs-dropdown>
+          <BDropdown variant="link" no-caret>
+            <template #button-content>
+              <span class="px-2" v-text="stage.key" />
+            </template>
+            <BDropdownItem v-for="{ to, label } in stage.values" :key="label" :to="to">
+              {{ label }}
+            </BDropdownItem>
+          </BDropdown>
         </template>
       </div>
     </div>

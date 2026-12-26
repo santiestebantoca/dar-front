@@ -1,11 +1,10 @@
 <script setup>
 const props = defineProps({ back: Function })
 
-import useStore from '@/stores/admin-zonas'
-import { computed } from 'vue'
+import { computed, inject } from 'vue'
 
-const store = useStore().zona
-const data = computed(() => store.data)
+const detalle = inject('admin-zonas:detalle')
+const data = computed(() => detalle.zona.value ?? {})
 const data_ = computed(() => [
   { label: 'Creado por', value: data.value.created_by || '-' },
   { label: 'Creado en', value: data.value.created_on || '-' },

@@ -2,17 +2,16 @@
 const props = defineProps({ back: Function })
 
 import Actions from './DetailsActions.vue'
-import useStore from '@/stores/admin-zonas'
-import { computed } from 'vue'
+import { computed, inject } from 'vue'
 
-const store = useStore().zona
-const data = computed(() => store.data)
+const detalle = inject('admin-zonas:detalle')
+const data = computed(() => detalle.zona.value ?? {})
 const data_ = computed(() => [
   { label: 'Nombre', value: data.value.nombre },
   { label: 'Descripción', value: data.value.descripcion },
-  { label: 'Pertenece al área ', value: data.value.area.nombre },
-  { label: 'Descripción del área', value: data.value.area.descripcion },
-  { label: 'El área pertenece al territorio', value: data.value.area.territorio },
+  { label: 'Pertenece al Área ', value: data.value.area?.nombre },
+  { label: 'Descripción del Área', value: data.value.area?.descripcion },
+  { label: 'El Área pertenece al territorio', value: data.value.area?.territorio },
 ])
 </script>
 

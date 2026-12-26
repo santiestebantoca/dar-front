@@ -1,18 +1,18 @@
 <script setup>
 const props = defineProps({ back: Function })
 
-import useSnackbarStore from '@/stores/snackbar'
-import useHandleSubmit from '@/use/useHandleSubmit.js'
-import useStore from '@/stores/admin'
+import { useNotificaciones } from '@/composables/useNotificaciones'
+import { useAdminZonaCreate } from '@/stores/admin-zonas'
+import { provideAdminTerritorio } from '@/stores/admin'
+import { mapearErroresValidacion } from '@/lib/validacion'
 import NombreInput from '../base/inputs/ZonaNombreInput.vue'
 import DescripcionInput from '../base/inputs/ZonaDescripcionInput.vue'
 import AreasSelect from '../base/inputs/ZonaAreaSelect.vue'
 import TerritorioSelect from '../base/inputs/ZonaTerritorioSelect.vue'
 import { ref, watch } from 'vue'
 
-const snackbar = useSnackbarStore()
-const process = useHandleSubmit()
-const admin = useStore()
+const { exito } = useNotificaciones()
+const { mutateAsync: crear } = useAdminZonaCreate()
 const sending = ref(false)
 const result = ref({ errors: {} })
 const form = ref({
@@ -21,6 +21,7 @@ const form = ref({
   descripcion: null
 })
 const territorio = ref(null) // auxiliar to reduce `area` domain
+provideAdminTerritorio(territorio)
 const validate = () => {
   const errors = {}
   if (!form.value.nombre) errors.nombre = 'Este campo no puede estar vacío'
@@ -28,23 +29,22 @@ const validate = () => {
   result.value = { errors }
   return !Object.keys(errors).length
 }
-const submit = () => {
+const submit = async () => {
   if (!validate()) return
   sending.value = true
-  admin.zonas.zona.post({ ...form.value })
-    .then(res => process.POST(res.data,
-      () => {
-        admin.zonas.zonas.get()
-        snackbar.add('Registro creado.')
-        props.back()
-      },
-      errors => result.value.errors = errors))
-    .finally(() => sending.value = false)
+  try {
+    await crear({ ...form.value })
+    exito('Registro creado.')
+    props.back()
+  } catch (err) {
+    result.value.errors = mapearErroresValidacion(err)
+  } finally {
+    sending.value = false
+  }
 }
 //
 // special relationships between territorio and form.area_id
-watch(territorio, v => {
-  admin.env.areas.territorio = v
+watch(territorio, () => {
   form.value.area_id = undefined
 })
 </script>

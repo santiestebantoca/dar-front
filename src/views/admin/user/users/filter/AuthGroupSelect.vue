@@ -3,11 +3,11 @@ const value = defineModel()
 const label = defineModel('label')
 const props = defineProps({ disabled: Boolean })
 
-import useStore from '@/stores/admin'
+import { useAdminAuthgroupsQuery } from '@/stores/admin'
 import { computed, watch } from 'vue'
 
-const admin = useStore()
-const options = computed(() => admin.env.authgroup.data)
+const { authgroups } = useAdminAuthgroupsQuery()
+const options = computed(() => authgroups.value)
 
 watch(value, v => label.value = options.value.find(d => d.id === v)?.role)
 </script>

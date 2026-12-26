@@ -5,14 +5,12 @@ const props = defineProps({
   publica: Boolean
 })
 
-import useRA_Asignacion from '@/stores/despachador-ra-asignacion'
-import useRA_Asignaciones from '@/stores/despachador-ra-asignaciones'
-import useTP_Asignacion from '@/stores/despachador-tp-asignacion'
-import useTP_Asignaciones from '@/stores/despachador-tp-asignaciones'
-import { ref, computed, inject } from 'vue'
+import { useRaAsignacionDelete } from '@/stores/ra'
+import { useTpAsignacionDelete } from '@/stores/tp'
+import { ref, computed } from 'vue'
 
-const loading = inject('app:loading')
-const area = inject('despachador:area')
+const { mutateAsync: eliminarRa } = useRaAsignacionDelete()
+const { mutateAsync: eliminarTp } = useTpAsignacionDelete()
 const show = ref(null)
 const destinatario = computed(() => {
   const destinatario = props.asignacion.destinatario
@@ -27,18 +25,8 @@ const destinatario = computed(() => {
   )
 })
 const remove = async () => {
-  loading.value++
-  let asignacion, asignaciones
-  if (props.publica) {
-    asignacion = useTP_Asignacion()
-    asignaciones = useTP_Asignaciones()
-  } else {
-    asignacion = useRA_Asignacion()
-    asignaciones = useRA_Asignaciones()
-  }
-  const res = await asignacion.del(props.asignacion.id)
-  if (res.data.updated) await asignaciones.get(area.value.id)
-  loading.value--
+  if (props.publica) await eliminarTp(props.asignacion.id)
+  else await eliminarRa(props.asignacion.id)
 }
 </script>
 

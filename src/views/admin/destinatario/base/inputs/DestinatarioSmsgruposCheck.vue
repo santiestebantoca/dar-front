@@ -5,11 +5,11 @@
 const error = defineModel('error')
 const value = defineModel('value', { default: [] })
 
-import useAdminStore from '@/stores/admin'
+import { useAdminSmsgruposQuery } from '@/stores/admin'
 import { watch, computed, ref } from 'vue'
 
-const admin = useAdminStore()
-const items = computed(() => admin.env.smsgrupos.data)
+const { smsgrupos } = useAdminSmsgruposQuery()
+const items = computed(() => smsgrupos.value)
 
 // confirmation logic through values
 const values = ref([])

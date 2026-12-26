@@ -1,0 +1,8 @@
+export { useDespachadorUi } from './useDespachadorUi'
+export { useDespachadorAreasQuery } from './useDespachadorAreasQuery'
+export { useDespachadorGruposQuery } from './useDespachadorGruposQuery'
+export { useDespachadorAreaLogQuery } from './useDespachadorAreaLogQuery'
+export { useDespachadorAreaUpdate } from './useDespachadorAreaUpdate'
+export { useDespachadorDestinatariosQuery, useDespachadorDestinatarios } from './useDespachadorDestinatariosQuery'
+export { useDespachadorDestinatarioUpdate } from './useDespachadorDestinatarioUpdate'
+export { useDespachadorSms } from './useDespachadorSms'

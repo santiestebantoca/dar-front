@@ -1,12 +1,15 @@
-<script setup>
+<script setup lang="ts">
+import AuthLayout from '@/layouts/AuthLayout.vue'
 import Header from './AppHeader.vue'
-import useAuthStore from '@/stores/auth'
+import { useAuthQuery } from '@/stores/auth'
 import UIcon from '@/components/commons/unplugin-icons/UIcon.vue'
 import { computed } from 'vue'
 
-const auth = useAuthStore()
+const { authUser } = useAuthQuery()
 const actions = computed(() => {
-  const { admin, admin_territorial, despachador } = auth.authUser
+  const user = authUser.value
+  if (!user || !('username' in user)) return []
+  const { admin, admin_territorial, despachador } = user
   return [
     ...admin || admin_territorial
       ? [{
@@ -34,25 +37,23 @@ const actions = computed(() => {
 </script>
 
 <template>
-  <app-layout>
-    <app-header class="bg-white">
+  <AuthLayout>
+    <template #header-content>
       <Header title="Inicio" />
       <div class="welcome">Bienvenido</div>
-    </app-header>
-    <app-page-container>
-      <app-page>
-        <div class="grid px-2 pt-2 pt-md-5">
-          <h4 class="bg-light p-3 text-primary-emphasis">INICIO</h4>
-          <template v-for="action in actions">
-            <router-link :to="action.to" class="btn text-white p-3 w-100" :class="action.class">
-              <UIcon :name="action.icon" style="font-size: 48px" />
-              <div class="mt-2 lead" v-text="action.label" />
-            </router-link>
-          </template>
-        </div>
-      </app-page>
-    </app-page-container>
-  </app-layout>
+    </template>
+    <template #page-content>
+      <div class="grid px-2 pt-2 pt-md-5">
+        <h4 class="bg-light p-3 text-primary-emphasis">INICIO</h4>
+        <template v-for="action in actions" :key="action.label">
+          <router-link :to="action.to" class="btn text-white p-3 w-100" :class="action.class">
+            <UIcon :name="action.icon" style="font-size: 48px" />
+            <div class="mt-2 lead" v-text="action.label" />
+          </router-link>
+        </template>
+      </div>
+    </template>
+  </AuthLayout>
 </template>
 
 <style scoped>

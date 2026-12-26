@@ -2,29 +2,22 @@
 const value = defineModel()
 const props = defineProps({ reporte: Object })
 
-import useReportes from '@/stores/despachador-ra-reportes'
+import { useRaDespachadoQuery, useRaDespachadoUpdate } from '@/stores/ra'
 import BloqueDespachos from '@/views/despachador/area/base/BloqueDespachos.vue'
-import { ref, watch } from 'vue'
+import { ref, computed } from 'vue'
 
-const reportes = useReportes()
-watch(() => reportes.update, () => show.value && getDespachos())
-const despachos = ref(null)
+const params = computed(() => ({
+  folio: props.reporte.folio,
+  iddt: props.reporte.iddt,
+  grupo: props.reporte.grupo,
+}))
 const show = ref(false)
-watch(show, show => {
-  if (show) {
-    despachos.value = null
-    getDespachos()
-  }
-})
-const getDespachos = () => {
-  const { folio, iddt, grupo } = props.reporte
-  reportes.despachos.get({ folio, iddt, grupo })
-    .then(res => despachos.value = res)
-}
-const mute = telefono => {
+const query = useRaDespachadoQuery(params, () => show.value)
+const { mutateAsync: actualizarDespacho } = useRaDespachadoUpdate()
+const despachos = computed(() => show.value ? (query.despachos.value ?? null) : null)
+const mute = async telefono => {
   const { folio, iddt } = props.reporte
-  reportes.despachos.put({ folio, iddt, telefono })
-    .then(() => getDespachos())
+  await actualizarDespacho({ folio, iddt, telefono })
 }
 </script>
 

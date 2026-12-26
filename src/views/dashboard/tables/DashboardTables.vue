@@ -1,17 +1,22 @@
 <script setup>
-import useStore from '@/stores/dashboard'
+import { useDashboardDatabaseQuery, useDashboardDatabaseDelete } from '@/stores/dashboard'
 import { computed, onUnmounted, onMounted, inject } from 'vue'
 
 const title = inject('page:title')
-const loading = inject('app:loading')
-const store = useStore().database
+const { database, isPending, isLoading } = useDashboardDatabaseQuery()
+const { mutateAsync: eliminar } = useDashboardDatabaseDelete()
+const action = async (table) => {
+  await eliminar(table)
+}
 const items = computed(() => {
-  return store.data && [
+  const data = database.value
+  if (!data || !data.asignacion || !data.pendiente || !data.profile) return []
+  return [
     {
       name: 'asignacion',
       data: [
-        { a: 'Registros', v: store.data.asignacion.registros },
-        { a: 'Asignaciones inactivas', v: store.data.asignacion.inactivos }
+        { a: 'Registros', v: data.asignacion.registros },
+        { a: 'Asignaciones inactivas', v: data.asignacion.inactivos }
       ],
       action: {
         text: 'BORRAR INACTIVAS',
@@ -21,8 +26,8 @@ const items = computed(() => {
     {
       name: 'pendiente',
       data: [
-        { a: 'Registros', v: store.data.pendiente.registros },
-        { a: 'Posibles repetidos', v: store.data.pendiente.repetidos }
+        { a: 'Registros', v: data.pendiente.registros },
+        { a: 'Posibles repetidos', v: data.pendiente.repetidos }
       ],
       action: {
         text: 'BORRAR ANTIGUOS',
@@ -32,9 +37,9 @@ const items = computed(() => {
     {
       name: 'profile',
       data: [
-        { a: 'Registros', v: store.data.profile.registros },
-        ...store.data.profile.minfecha
-          ? [{ a: 'Antigüedad', v: store.data.profile.minfecha.slice(0, 10) }]
+        { a: 'Registros', v: data.profile.registros },
+        ...data.profile.minfecha
+          ? [{ a: 'Antigüedad', v: String(data.profile.minfecha).slice(0, 10) }]
           : []
       ],
       action: {
@@ -44,12 +49,6 @@ const items = computed(() => {
     },
   ]
 })
-loading.value++
-store.get().finally(() => loading.value--)
-const action = async (table) => {
-  store.remove(table)
-  store.get()
-}
 const vCollapse = el => {
   el.onclick = () => {
     el.classList.toggle('show')

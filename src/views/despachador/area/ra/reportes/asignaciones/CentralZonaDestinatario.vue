@@ -1,27 +1,27 @@
 <script setup>
-import useSnackbar from '@/stores/snackbar'
+import { useNotificaciones } from '@/composables/useNotificaciones'
 import GrupoAsignacionesRA from './GrupoAsignaciones.vue'
 import DestinatarioList from '@/views/despachador/area/base/DestinatarioList.vue'
-import useCentrales from '@/stores/despachador-ra-centrales'
-import useZonas from '@/stores/despachador-ra-zonas'
-import useAsignacion from '@/stores/despachador-ra-asignacion'
-import useAsignaciones from '@/stores/despachador-ra-asignaciones'
-import useDestinatarios from '@/stores/despachador-destinatarios'
-import useDestinatario from '@/stores/despachador-destinatario'
+import { useRaCentralesQuery, useRaZonasQuery, useRaAsignacionCreate, useRaAsignacionesQuery } from '@/stores/ra'
+import { useDespachadorDestinatarios, useDespachadorDestinatarioUpdate } from '@/stores/despachador'
 import { useTeleportTarget } from '@/use/useTeleportTarget'
 import { useRoute } from 'vue-router'
-import { ref, computed, inject } from 'vue'
+import { ref, computed, reactive, watch } from 'vue'
 
-const loading = inject('app:loading')
 const target = useTeleportTarget('#app-footer-content')
-const snackbar = useSnackbar()
+const { exito } = useNotificaciones()
 const route = useRoute()
-const centrales = useCentrales()
-const zonas = useZonas()
-const asignacion = useAsignacion()
-const asignaciones = useAsignaciones()
-const destinatarios = useDestinatarios()
-const destinatario = useDestinatario()
+const area_id = computed(() => route.params.id)
+const centralesQuery = useRaCentralesQuery(area_id)
+const zonasQuery = useRaZonasQuery(area_id)
+const asignacionesQuery = useRaAsignacionesQuery(area_id)
+const destinatariosQuery = useDespachadorDestinatarios(area_id)
+const { mutateAsync: crearAsignacion } = useRaAsignacionCreate()
+const { mutateAsync: actualizarDestinatario } = useDespachadorDestinatarioUpdate()
+const centrales = reactive({ data: centralesQuery.centrales })
+const zonas = reactive({ data: zonasQuery.zonas })
+const asignaciones = reactive({ data: asignacionesQuery.asignaciones })
+const destinatarios = reactive({ data: destinatariosQuery.data })
 const selection = ref({
   destinatarios: [],
   zonas: [],
@@ -64,16 +64,17 @@ const initTab = () => {
   else tab.value = 0
   up.value = true
 }
-const area_id = route.params.id
-loading.value++
-Promise.all([
-  centrales.get(area_id),
-  zonas.get(area_id),
-  asignaciones.get(area_id)
-]).then(() => {
-  loading.value--
-  initTab()
-})
+let inicializado = false
+watch(
+  [() => centralesQuery.status.value, () => zonasQuery.status.value, () => asignacionesQuery.status.value],
+  ([a, b, c]) => {
+    if (!inicializado && a === 'success' && b === 'success' && c === 'success') {
+      inicializado = true
+      initTab()
+    }
+  },
+  { immediate: true }
+)
 const resetSelection = () => {
   selection.value.destinatarios = selection.value.zonas = selection.value.centrales = []
 }
@@ -93,27 +94,21 @@ const drop = async () => {
     })
   }
   if (paramsList.length) {
-    const notify = d => snackbar.add({
-      text: 'Asignar Ok.',
-      color: 'success',
-      icon: 'lucide-circle-check'
-    })
-    loading.value++
-    await Promise.all(paramsList.map(d => asignacion.post(d))).then(() => notify())
-    await asignaciones.get()
-    loading.value--
+    const notify = () => exito('Asignar Ok.')
+    for (const params of paramsList) await crearAsignacion(params)
+    notify()
     centralesDialog.value = false
     zonasDialog.value = false
   }
 }
 const activate = async active => {
-  const data = { activo: active }
-  loading.value++
-  await Promise.all(
-    selection.value.destinatarios.map(({ id }) => destinatario.put({ id, data }))
-  ).catch(() => { })
-  await destinatarios.get()
-  loading.value--
+  try {
+    for (const { id } of selection.value.destinatarios) {
+      await actualizarDestinatario({ id, data: { activo: active } })
+    }
+  } catch {
+    // El error lo notifica el interceptor global.
+  }
 }
 </script>
 

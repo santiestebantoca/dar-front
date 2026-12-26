@@ -1,10 +1,9 @@
 <script setup>
-import useStore from '@/stores/admin-destinatarios'
 import { computed, inject } from 'vue'
 
 const mobile = inject('app:mobile')
-const store = useStore().destinatario
-const data = computed(() => store.data)
+const detalle = inject('admin-destinatarios:detalle')
+const data = computed(() => detalle.destinatario.value ?? {})
 const actions = computed(() => [
   {
     label: 'Editar',

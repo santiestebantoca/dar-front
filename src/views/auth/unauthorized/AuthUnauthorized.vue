@@ -1,12 +1,15 @@
 <!-- Only for `destinatario` -->
-<script setup>
-import useAuthStore from '@/stores/auth'
+<script setup lang="ts">
+import { useAuthQuery } from '@/stores/auth'
+import { computed } from 'vue'
 
-const auth = useAuthStore()
+const { authUser } = useAuthQuery()
+const auth = computed(() => ({
+  authUser: (authUser.value ?? {}) as { clave?: string; activo?: boolean }
+}))
 </script>
 
 <template>
-
   <div class="grid">
     <div>
       <div v-if="!auth.authUser.clave" class="card p-3 gap-3 ">

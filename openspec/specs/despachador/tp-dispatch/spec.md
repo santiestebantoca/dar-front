@@ -44,7 +44,7 @@ En móvil, al seleccionar destinatarios SHALL mostrarse un pie con "Zona" y "Act
 - **THEN** se limpian las selecciones correspondientes
 
 ### Requirement: Carga y filtros de reportes TP manuales
-`/despachador/areas/:id/tp/reportes/manual` SHALL consultar `GET /tp/reportes?area_id=` antes de renderizar y mapear 15 columnas. SHALL ofrecer actualización con obsolescencia de 60 s, filtro "Despachados" (marcado por defecto, de modo que el listado inicial incluye también los reportes despachados) y búsqueda por `numero`, `identificativo`, `zona`, `modelo`, `alarma`, `pendientes`, `piezas`, `direccion`, `cerradura`, `categoria`, `soporte`, `fecha_averia` y `tiempo`.
+`/despachador/areas/:id/tp/reportes/manual` SHALL consultar `GET /tp/reportes?area_id=` antes de renderizar y consumir los reportes como objetos con nombre. SHALL ofrecer actualización con obsolescencia de 60 s, filtro "Despachados" (marcado por defecto, de modo que el listado inicial incluye también los reportes despachados) y búsqueda por `numero`, `identificativo`, `zona`, `modelo`, `alarma`, `pendientes`, `piezas`, `direccion`, `cerradura`, `categoria`, `soporte`, `fecha_averia` y `tiempo`.
 
 #### Scenario: Actualizar reportes TP manuales
 - **WHEN** el usuario pulsa "Actualizar" o han pasado más de 60 segundos desde la última actualización
@@ -75,7 +75,7 @@ El listado SHALL ofrecer ordenar por `id` (por defecto ascendente), `numero_tele
 
 #### Scenario: Cambiar el orden reinicia la página
 - **WHEN** el usuario cambia el orden estando en una página mayor que 1
-- **THEN** la nueva petición usa `limit=0,20`
+- **THEN** la nueva petición usa `page=1` y `limit=20`
 
 ### Requirement: Despacho manual de reportes TP
 Las tarjetas SHALL mostrar número, identificativo, zona, modelo, alarma, pendientes, piezas, dirección, cerradura, categoría, soporte, fecha y tiempo, y silenciar despachos con `PUT /tp/despachado` (`averia_id`, `telefono`). Con reportes seleccionados, "Enviar a" SHALL abrir "Destinatarios" y enviar `POST /tp/despachado` por reporte × destinatario (`averia_id`, `telefono`, `nombre`); todo `'1'` SHALL mostrar "Despachos completados.", si alguno falla "Algunos despachos no se completaron.".
@@ -93,11 +93,11 @@ Las tarjetas SHALL mostrar número, identificativo, zona, modelo, alarma, pendie
 - **THEN** se consulta `GET /tp/despachado?averia_id=` y se listan los despachos con antigüedad, fechas y opción "Silenciar" cuando aplica
 
 ### Requirement: Contrato del backend de asignaciones y despachos TP
-`GET /tp/zonas`, `/tp/asignaciones`, `/tp/reportes` y `/tp/despachado` SHALL filtrar por `area_id` o `averia_id` sin decorador de sesión. `POST /tp/asignaciones/` SHALL llamar a `asignar_tp()` y devolver `{ errors: {}, id }`; `DELETE /tp/asignaciones/:id` a `terminar_asignacion_tp()`. `POST /tp/despachado` SHALL reenviar los parámetros a la API externa con `despachador = auth.user.username`; `PUT` SHALL marcar `buzon_deshabilitado`.
+`GET /tp/zonas`, `/tp/asignaciones`, `/tp/reportes` y `/tp/despachado` SHALL filtrar por `area_id` o `averia_id` sin decorador de sesión y devolver filas como objetos con nombre; los listados SHALL usar `{ data, meta: { total } }`. `POST /tp/asignaciones/` SHALL llamar a `asignar_tp()` y responder HTTP 201 con `{ id }`; `DELETE /tp/asignaciones/:id` a `terminar_asignacion_tp()` y HTTP 200 con `{ updated: 1 }`. `POST /tp/despachado` SHALL reenviar los parámetros a la API externa con `despachador = auth.user.username` y conservar la respuesta de la API externa; `PUT` SHALL marcar `buzon_deshabilitado` y responder HTTP 200 con `{ updated }`. Los errores SHALL ser JSON `{ message }` con estado 401/403/404/405; las validaciones HTTP 422 con `{ errors }`.
 
 #### Scenario: Asignación TP creada en el backend
 - **WHEN** se envía `POST /tp/asignaciones/` con `destinatario_id` y `zona_id`
-- **THEN** el backend invoca `asignar_tp` con el usuario de la sesión y responde `{ errors: {}, id: <resultado> }`
+- **THEN** el backend invoca `asignar_tp` con el usuario de la sesión y responde HTTP 201 con `{ id: <resultado> }`
 
 #### Scenario: Despacho TP reenvía el usuario de sesión
 - **WHEN** un despachador autenticado envía `POST /tp/despachado`
@@ -105,26 +105,26 @@ Las tarjetas SHALL mostrar número, identificativo, zona, modelo, alarma, pendie
 
 #### Scenario: Silenciar despacho TP
 - **WHEN** se envía `PUT /tp/despachado` con `averia_id` y `telefono`
-- **THEN** el backend marca `buzon_deshabilitado` en las filas coincidentes y devuelve el número de filas actualizadas
+- **THEN** el backend marca `buzon_deshabilitado` en las filas coincidentes y responde `{ updated }` con el número de filas actualizadas
 
 ### Requirement: Paginación en servidor de reportes manuales TP
-El listado SHALL solicitar `GET /tp/reportes` con `limit=min,max` de 20 registros por página, mostrar controles anterior/siguiente y el texto `inicio-fin de total`, limpiar la selección al cambiar de página y conservar la página actual al actualizar. Búsqueda, orden y filtro "Despachados" SHALL resolverse en servidor sobre todo el conjunto y reiniciar a la página 1.
+El listado SHALL solicitar `GET /tp/reportes` con `page` y `limit` de 20 registros por página, mostrar controles anterior/siguiente y el texto `inicio-fin de total`, limpiar la selección al cambiar de página y conservar la página actual al actualizar. Búsqueda, orden y filtro "Despachados" SHALL resolverse en servidor sobre todo el conjunto y reiniciar a la página 1.
 
 #### Scenario: Carga paginada inicial
 - **WHEN** el usuario abre el despacho manual TP
-- **THEN** la petición incluye `limit=0,20`, `order=id`, `direction=asc` y no envía `dispatched=0`; "Despachados" está marcado y se muestran los reportes del área incluidos los despachados, la página 1 con hasta 20 tarjetas, el texto de paginación `1-N de total` y el botón anterior deshabilitado
+- **THEN** la petición incluye `page=1`, `limit=20`, `order=id`, `direction=asc` y no envía `dispatched=0`; "Despachados" está marcado y se muestran los reportes del Área incluidos los despachados, la página 1 con hasta 20 tarjetas, el texto de paginación `1-N de total` y el botón anterior deshabilitado
 
 #### Scenario: Avanzar y retroceder de página
 - **WHEN** el usuario pulsa siguiente o anterior
-- **THEN** la petición usa el `limit` de la página destino, la lista se reemplaza por esa página y los botones se deshabilitan en los extremos
+- **THEN** la petición usa `page` y `limit` de la página destino, la lista se reemplaza por esa página y los botones se deshabilitan en los extremos
 
 #### Scenario: Cambiar búsqueda, orden o filtro reinicia la página
 - **WHEN** el usuario está en una página mayor que 1 y cambia la búsqueda, el orden o el filtro "Despachados"
-- **THEN** la nueva petición usa `limit=0,20` y el resultado corresponde a todo el conjunto del área con ese criterio
+- **THEN** la nueva petición usa `page=1` y `limit=20` y el resultado corresponde a todo el conjunto del Área con ese criterio
 
 #### Scenario: Contadores del área
 - **WHEN** el listado termina de cargar
-- **THEN** "Pendientes" y "No despachados" muestran los totales del área, no los de la página cargada
+- **THEN** "Pendientes" y "No despachados" muestran los totales del Área, no los de la página cargada
 
 #### Scenario: Limpiar selección al paginar
 - **WHEN** el usuario tiene reportes seleccionados y cambia de página
@@ -132,14 +132,18 @@ El listado SHALL solicitar `GET /tp/reportes` con `limit=min,max` de 20 registro
 
 #### Scenario: Actualizar conserva la página
 - **WHEN** el usuario pulsa "Actualizar" estando en la página 2
-- **THEN** la petición conserva el `limit` de la página 2
+- **THEN** la petición conserva `page=2` y `limit=20`
 
 ### Requirement: Contrato paginado de reportes TP
-`GET /tp/reportes` SHALL aceptar `area_id`, `limit=min,max`, `order`, `direction`, `search_field`, `search_value` y `dispatched`, validar los campos contra una lista blanca, ordenar con desempate estable por `id` (por defecto `id` ascendente) y devolver `{ data, total, counts }`, con `total` del conjunto filtrado y `counts` del área (`all`, `notDispatched`). Sin `dispatched=0` la respuesta incluye también los despachados.
+`GET /tp/reportes` SHALL aceptar `area_id`, `page`, `limit`, `order`, `direction`, `search_field`, `search_value` y `dispatched`, validar los campos contra una lista blanca, ordenar con desempate estable por `id` (por defecto `id` descendente) y devolver `{ data, meta }` con filas como objetos con nombre y todas las columnas del reporte. `meta` SHALL incluir `total` del conjunto filtrado, sin `counts`; cuando recibe `page` y `limit` SHALL paginar en servidor y añadir `page`, `limit`, `totalPages`, `hasNext` y `hasPrev`. Sin `dispatched=0` la respuesta incluye también los despachados.
 
 #### Scenario: Consulta paginada y filtrada
-- **WHEN** se envía `GET /tp/reportes` con `area_id`, `limit`, búsqueda, orden y filtro de despachados
-- **THEN** la respuesta contiene solo las filas de esa página que cumplen los filtros, `total` del conjunto filtrado y `counts` del área completa
+- **WHEN** se envía `GET /tp/reportes` con `area_id`, `page`, `limit`, búsqueda, orden y filtro de despachados
+- **THEN** la respuesta contiene solo las filas de esa página como objetos con nombre, `meta.total` del conjunto filtrado y los campos de paginación
+
+#### Scenario: Orden por defecto por id descendente
+- **WHEN** se envía `GET /tp/reportes` sin `order` o con un `order` fuera de la lista blanca
+- **THEN** las filas se ordenan por `id` descendente, de modo que la primera página muestra los reportes con `id` más reciente
 
 #### Scenario: Orden con desempate estable
 - **WHEN** varias filas comparten el valor del campo de orden
@@ -147,4 +151,4 @@ El listado SHALL solicitar `GET /tp/reportes` con `limit=min,max` de 20 registro
 
 #### Scenario: Campo fuera de lista blanca
 - **WHEN** la petición envía un campo de orden o búsqueda no permitido
-- **THEN** el backend lo ignora, responde sin fallar y aplica el orden por defecto (`id` ascendente) o no aplica búsqueda
+- **THEN** el backend lo ignora, responde sin fallar y aplica el orden por defecto (`id` descendente) o no aplica búsqueda

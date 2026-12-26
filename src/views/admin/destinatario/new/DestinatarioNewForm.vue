@@ -1,18 +1,17 @@
 <script setup>
 const id = defineModel()
 
-import useHandleSubmit from '@/use/useHandleSubmit.js'
 import NombreInput from '../base/inputs/DestinatarioNombreInput.vue'
 import ApellidosInput from '../base/inputs/DestinatarioApellidosInput.vue'
 import TelefonoInput from '../base/inputs/DestinatarioTelefonoInput.vue'
 import CorreoInput from '../base/inputs/DestinatarioCorreoInput.vue'
 import PinInput from '../base/inputs/DestinatarioPinInput.vue'
 import ClaveInput from '../base/inputs/DestinatarioClaveInput.vue'
-import useStore from '@/stores/admin-destinatarios'
+import { useAdminDestinatarioCreate } from '@/stores/admin-destinatarios'
+import { mapearErroresValidacion } from '@/lib/validacion'
 import { ref } from 'vue'
 
-const process = useHandleSubmit()
-const store = useStore().destinatario
+const { mutateAsync: crear } = useAdminDestinatarioCreate()
 const sending = ref(false)
 const result = ref({ errors: {} })
 const form = ref({
@@ -31,14 +30,17 @@ const validate = () => {
   result.value = { errors }
   return !Object.keys(errors).length
 }
-const submit = () => {
+const submit = async () => {
   if (!validate()) return
   sending.value = true
-  store.post(form.value)
-    .then(res => process.POST(res.data,
-      id_ => id.value = id_,
-      errors => result.value.errors = errors))
-    .finally(() => sending.value = false)
+  try {
+    const res = await crear(form.value)
+    id.value = res.id
+  } catch (err) {
+    result.value.errors = mapearErroresValidacion(err)
+  } finally {
+    sending.value = false
+  }
 }
 </script>
 

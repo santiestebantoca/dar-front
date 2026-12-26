@@ -11,18 +11,20 @@ const props = defineProps({
   end: Boolean
 })
 
-import useAdminStore from '@/stores/admin'
+import { useTerritoriosAdministradosQuery, provideAdminTerritorio } from '@/stores/admin'
+import { useAdminUsuarioAreaAdd, useAdminUsuarioAreaRemove } from '@/stores/admin-users'
 import AreasCheck from '../../base/inputs/UserAreasCheck.vue'
-import { ref, computed, watch, inject } from 'vue'
+import { ref, watch, inject, provide } from 'vue'
 
-const loading = inject('app:loading')
-const admin = useAdminStore()
+const detalle = inject('admin-users:detalle')
+const { mutateAsync: agregarArea } = useAdminUsuarioAreaAdd()
+const { mutateAsync: quitarArea } = useAdminUsuarioAreaRemove()
 const form = ref({
   areas: []
 })
-watch(() => admin.users.user.data, d => {
+watch(() => detalle.usuario.value, d => {
   form.value = {
-    areas: d.areas?.map(e => e.id)
+    areas: d?.areas?.map(e => e.id) ?? []
   }
 }, { immediate: true })
 //
@@ -31,19 +33,16 @@ watch(() => form.value.areas, (to, from) => {
   if (from.length > to.length) update(from.find(d => !to.includes(d)), 'del')
 })
 const update = async (area_id, action) => {
-  loading.value++
-  await admin.users.user.areas[action]({
-    usuario_id: props.id,
-    area_id
-  })
-  await admin.users.user.get(props.id)
-  loading.value--
+  const payload = { usuario_id: props.id, area_id }
+  if (action === 'post') await agregarArea(payload)
+  else await quitarArea(payload)
+  await detalle.refetch()
 }
 
 // "territorio" filter
-const territorios = computed(() => admin.env.territorios.data)
+const { territorios } = useTerritoriosAdministradosQuery()
 const territorio = ref(null)
-watch(territorio, val => admin.env.areas.territorio = val, { immediate: true })
+provideAdminTerritorio(territorio)
 </script>
 
 <template>

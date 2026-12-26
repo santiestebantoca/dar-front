@@ -3,12 +3,17 @@ const props = defineProps(['periodo'])
 
 import { Line } from 'vue-chartjs'
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend } from 'chart.js'
-import useDashboardStore from '@/stores/dashboard'
-import { ref, computed, watch, onUnmounted, onMounted, inject } from 'vue'
+import { useDashboardSmsQuery } from '@/stores/dashboard'
+import { ref, computed, onUnmounted, onMounted, inject } from 'vue'
 
 const title = inject('page:title')
-const loading = inject('app:loading')
-const dashboard = useDashboardStore()
+const query = useDashboardSmsQuery(() => props.periodo)
+const dashboard = computed(() => ({
+  sms: {
+    loading: query.isPending.value || query.isLoading.value,
+    data: query.vista.value,
+  }
+}))
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend)
 const chartOptions = ref({
   responsive: true,
@@ -21,10 +26,6 @@ const periods = ref([
   { to: { query: { periodo: 3 } }, label: 'Esta semana' },
 ])
 const label = computed(() => ['', 'Hoy', 'Ayer', 'Esta semana'][props.periodo])
-watch(() => props.periodo, periodo => {
-  loading.value++
-  dashboard.sms.get({ periodo }).finally(() => loading.value--)
-}, { immediate: true })
 onMounted(() => title.value = 'SMS profile')
 onUnmounted(() => title.value = '')
 </script>

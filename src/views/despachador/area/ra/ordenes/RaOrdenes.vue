@@ -4,23 +4,23 @@ import SearchControl from '@/views/despachador/area/base/SearchControl.vue'
 import OrdenCard from './OrdenCard.vue'
 import Statusinfo from '@/views/despachador/base/Statusinfo.vue'
 import DestinatariosDialog from '@/views/despachador/area/base/DestinatariosDialog.vue'
-import useSnackbar from '@/stores/snackbar'
-import useOrdenes from '@/stores/despachador-ra-ordenes'
+import { useNotificaciones } from '@/composables/useNotificaciones'
+import { useRaOrdenesLista, useRaDespacharOs } from '@/stores/ra'
 import { useTeleportTarget } from '@/use/useTeleportTarget'
-import { ref, watch, computed, onBeforeUnmount, inject } from 'vue'
+import { ref, watch, computed, onBeforeUnmount, onMounted, inject } from 'vue'
 
 const area = inject('despachador:area')
-const loading = inject('app:loading')
 const target = useTeleportTarget('#despachador-status')
-const snackbar = useSnackbar()
-const ordenes = useOrdenes()
+const { exito, error } = useNotificaciones()
+const ordenes = useRaOrdenesLista(() => area.value?.id)
+const { mutateAsync: despacharOrdenes } = useRaDespacharOs()
+const ready = computed(() => ordenes.status.loaded)
 const search = ref(null)
 const selection = ref({
   ordenes: [],
   destinatarios: []
 })
 const destinatariosDialog = ref(null)
-const reloadInterval = ref(null)
 const searchFields = ref([
   { text: 'LIMITADOS', value: 'categcli', default: 'LM', readonly: true },
   { text: 'NHPLUS', value: 'tiposerv', default: 'NHPLUS', readonly: true },
@@ -49,22 +49,13 @@ watch(destinatariosDialog, to => {
 })
 watch(search, to => {
   ordenes.search = to
-  selection.value.ordenes = [] // That is the normal behavior of google
+  selection.value.ordenes = []
 })
-
-ordenes.orderObj = defaultOrderObj
-ordenes.search = null // to clear previous searches
-const getOrdenes = () => ordenes.get(area.value.id)
-const ready = ref(false)
-loading.value++
-getOrdenes().then(() => {
-  loading.value--
-  ready.value = true
-  startAutoDataRefresh()
-})
-
+const getOrdenes = () => ordenes.get()
 const startAutoDataRefresh = () => reloadInterval.value = setInterval(getOrdenes, 1000 * 30)
 const stopAutoDataRefresh = () => clearInterval(reloadInterval.value)
+const reloadInterval = ref(null)
+onMounted(startAutoDataRefresh)
 onBeforeUnmount(stopAutoDataRefresh)
 function order(field) {
   let obj
@@ -78,39 +69,31 @@ function order(field) {
   } else obj = { field: field, direction: 'asc' }
   ordenes.orderObj = obj
 }
-function despachar() {
+async function despachar() {
   const data = []
   selection.value.ordenes.forEach(({ idorden, idregion }) => {
     selection.value.destinatarios.forEach(({ telefono, nombre }) => {
       data.push({ idorden, idregion, telefono, nombre })
     })
   })
-  loading.value++
-  Promise.all(data.map(d => ordenes.despachos.post(d)))
-    .then(res => {
-      loading.value--
-      if (res.some(v => v === '1')) getOrdenes()
-      if (res.every(v => v === '1')) {
-        selection.value.ordenes = selection.value.destinatarios = []
-        destinatariosDialog.value = false
-        notifyOk()
-      } else notifyFails()
-    })
-    .catch(() => {
-      loading.value--
-      notifyFails()
-    })
+  try {
+    const res = await despacharOrdenes(data)
+    const results = Array.isArray(res) ? res : [res]
+    if (results.some(v => v === '1')) {
+      ordenes.marcarProcesados(selection.value.ordenes)
+      await ordenes.get()
+    }
+    if (results.every(v => v === '1')) {
+      selection.value.ordenes = selection.value.destinatarios = []
+      destinatariosDialog.value = false
+      notifyOk()
+    } else notifyFails()
+  } catch {
+    notifyFails()
+  }
 }
-const notifyOk = () => snackbar.add({
-  text: 'Despachos completados.',
-  color: 'success',
-  icon: 'lucide-circle-check'
-})
-const notifyFails = () => snackbar.add({
-  text: 'Algunos despachos no se completaron.',
-  color: 'danger',
-  icon: 'lucide-triangle-alert'
-})
+const notifyOk = () => exito('Despachos completados.')
+const notifyFails = () => error('Algunos despachos no se completaron.')
 const label = computed(() => ordenes.orderObj.field + ' (' + ordenes.orderObj.direction + ')')
 const despacharBtn = computed(() => ({
   size: '32px',
@@ -133,7 +116,6 @@ const selectBar = ref({
   close: () => selection.value.ordenes = []
 })
 const header = inject('layout:header')
-
 </script>
 
 <template>

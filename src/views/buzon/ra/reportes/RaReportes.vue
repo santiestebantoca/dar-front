@@ -4,13 +4,13 @@ const props = defineProps({ cerrar: Function })
 import ReporteCard from './ReporteCard.vue'
 import ReportesOrdenar from './ReportesOrdenar.vue'
 import ReportesFiltrar from './ReportesFiltrar.vue'
-import useStore from '@/stores/buzon-ra'
+import { useBuzonRaLista } from '@/stores/buzon-ra'
 import { useTeleportTarget } from '@/use/useTeleportTarget'
-import { ref, computed, watch, onBeforeUnmount, inject } from 'vue'
+import { ref, computed, watch, onBeforeUnmount, inject, provide } from 'vue'
 
 const mobile = inject('app:mobile')
-const loading = inject('app:loading')
-const store = useStore().reportes
+const store = useBuzonRaLista()
+provide('buzon-ra', store)
 const target = useTeleportTarget('#app-footer-content')
 const targetHeader = useTeleportTarget('#buzon-header-bottom')
 const modal = ref({
@@ -43,10 +43,8 @@ const btns = computed(() => {
   ]
 })
 const actualizar = () => {
-  loading.value++
-  store.get().then(() => loading.value--)
+  store.get()
 }
-actualizar()
 //
 const outdated = ref(null)
 const checkOutdated = () => (Date.now() - (store.status.updated || Date.now())) > 60000

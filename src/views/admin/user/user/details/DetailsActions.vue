@@ -1,10 +1,9 @@
 <script setup>
-import useStore from '@/stores/admin-users'
 import { computed, inject } from 'vue'
 
 const mobile = inject('app:mobile')
-const store = useStore().user
-const data = computed(() => store.data)
+const detalle = inject('admin-users:detalle')
+const data = computed(() => detalle.usuario.value ?? {})
 const actions = computed(() => [
   {
     label: 'Editar',

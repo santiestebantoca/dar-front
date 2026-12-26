@@ -1,7 +1,7 @@
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted } from 'vue'
 
-const presentation = ref(performance.getEntriesByType('navigation')
+const presentation = ref((performance.getEntriesByType('navigation') as PerformanceNavigationTiming[])
   .some(d => d.type === 'navigate'))
 onMounted(() => setTimeout(() => presentation.value = false, 2000))
 </script>
@@ -16,7 +16,6 @@ onMounted(() => setTimeout(() => presentation.value = false, 2000))
   </div>
   <slot v-else></slot>
 </template>
-
 
 <style scoped>
 .v-enter-active {

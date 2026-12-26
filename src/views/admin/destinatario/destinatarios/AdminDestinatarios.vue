@@ -3,12 +3,12 @@ const props = defineProps({ grid: Boolean, newItem: Function, linkItem: Function
 
 import DestinatariosFilter from './filter/DestinatariosFilter.vue'
 import DestinatariosGrid from './DestinatariosGrid.vue'
-import useStore from '@/stores/admin-destinatarios'
-import { onUnmounted } from 'vue'
+import { useAdminDestinatariosLista } from '@/stores/admin-destinatarios'
+import { onUnmounted, provide } from 'vue'
 
-const store = useStore().destinatarios
-store.get()
-onUnmounted(store.$reset)
+const lista = useAdminDestinatariosLista()
+provide('admin-destinatarios:lista', lista)
+onUnmounted(() => lista.reset())
 </script>
 
 <template>

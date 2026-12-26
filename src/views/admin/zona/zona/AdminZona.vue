@@ -1,14 +1,13 @@
 <script setup>
 const props = defineProps(['id'])
 
-import useStore from '@/stores/admin-zonas'
-import { computed, inject } from 'vue'
+import { useAdminZonaQuery } from '@/stores/admin-zonas'
+import { computed, provide } from 'vue'
 
-const loading = inject('app:loading')
-const store = useStore().zona
-const show = computed(() => store.data?.id === props.id)
-loading.value++
-store.get(props.id).then(() => loading.value--)
+const detalle = useAdminZonaQuery(() => props.id)
+provide('admin-zonas:detalle', detalle)
+const { zona, isPending, isLoading } = detalle
+const show = computed(() => zona.value?.id === props.id)
 </script>
 
 <template>

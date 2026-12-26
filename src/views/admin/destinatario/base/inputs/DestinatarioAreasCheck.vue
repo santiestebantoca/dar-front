@@ -2,11 +2,11 @@
 const error = defineModel('error')
 const value = defineModel('value', { default: [] })
 
-import useAdminStore from '@/stores/admin'
+import { useAreasAdministradasQuery, useAdminTerritorio } from '@/stores/admin'
 import { watch, computed } from 'vue'
 
-const admin = useAdminStore()
-const items = computed(() => admin.env.areas.data)
+const { areas } = useAreasAdministradasQuery(useAdminTerritorio())
+const items = computed(() => areas.value)
 
 watch(value, () => error.value = null)
 </script>

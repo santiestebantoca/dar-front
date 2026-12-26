@@ -1,0 +1,74 @@
+:root {
+  /* Variables que Bootstrap no incluye por defecto */
+  --bs-yellow-100: #fff3cd;
+  --bs-yellow-200: #ffe69b;
+  --bs-yellow-300: #ffda6a;
+  --bs-yellow-400: #ffcd39;
+  --bs-yellow-500: #ffc107;
+  --bs-yellow-600: #e0a800;
+  --bs-yellow-700: #c69500;
+  --bs-yellow-800: #9a6e00;
+  --bs-yellow-900: #664d03;
+  --bs-info-50: #e7f9fd;
+  --bs-info-100: #cff4fc;
+  --bs-info-200: #9eeaf9;
+  --bs-info-300: #6edff6;
+  --bs-info-400: #3dd5f3;
+  --bs-info-500: #0dcaf0;
+  --bs-info-600: #0aa2c0;
+  --bs-info-700: #087a90;
+  --bs-info-800: #055160;
+  --bs-info-900: #032830;
+  --bs-success-50: #d1e7dd;
+  --bs-success-100: #a3cfbb;
+  --bs-success-200: #75b798;
+  --bs-success-300: #479f76;
+  --bs-success-400: #30a876;
+  --bs-success-500: #198754;
+  --bs-success-600: #146c43;
+  --bs-success-700: #0f5132;
+  --bs-success-800: #0a3622;
+  --bs-success-900: #052016;
+  --bs-primary-50: #e7f0ff;
+  --bs-primary-100: #cfe2ff;
+  --bs-primary-200: #9ec5fe;
+  --bs-primary-300: #6ea8fe;
+  --bs-primary-400: #3d8bfd;
+  --bs-primary-500: #0d6efd;
+  --bs-primary-600: #0a58ca;
+  --bs-primary-700: #084298;
+  --bs-primary-800: #052c65;
+  --bs-primary-900: #031633;
+  --bs-danger-50: #fdf2f2;
+  --bs-danger-100: #f8d7da;
+  --bs-danger-200: #f1aeb5;
+  --bs-danger-300: #ea868f;
+  --bs-danger-400: #e35d6a;
+  --bs-danger-500: #dc3545;
+  --bs-danger-600: #b02a37;
+  --bs-danger-700: #842029;
+  --bs-danger-800: #58151c;
+  --bs-danger-900: #2c0b0e;
+  --bs-orange-100: #ffe5d0;
+  --bs-orange-200: #fecba1;
+  --bs-orange-300: #feb272;
+  --bs-orange-400: #fd9843;
+  --bs-orange-500: #fd7e14;
+  --bs-orange-600: #ca6510;
+  --bs-orange-700: #984c0c;
+  --bs-orange-800: #653208;
+  --bs-orange-900: #331904;
+
+  /* Superficies y marca */
+  --bs-surface-1: #fefefe;
+  --bs-surface-2: #fdfdfd;
+  --bs-surface-3: #f8fafd;
+  --bs-surface-4: #e9eef6;
+  --bs-surface-5: #d3e3fd;
+  --bs-surface-5-rgb: 211, 227, 253;
+  --bs-brand: #00235d;
+
+  /* Fonts pequeños */
+  --bs-x-small: 0.75rem;
+  --bs-xx-small: 0.625rem;
+}

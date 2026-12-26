@@ -1,13 +1,17 @@
 <script setup>
 const model = defineModel()
 
-import useStore from '@/stores/buzon'
+import { useBuzonAsignacionesQuery } from '@/stores/buzon'
 import AsignacionCard from './AsignacionCard.vue'
-import { ref, computed, watch, inject } from 'vue'
+import { ref, computed, reactive, inject } from 'vue'
 
 const mobile = inject('app:mobile')
-const store = useStore().asignaciones
-watch(model, store.get, { once: true })
+const query = useBuzonAsignacionesQuery({}, () => Boolean(model.value))
+const store = reactive({
+  status: { loaded: computed(() => query.status.value === 'success') },
+  data: query.asignaciones,
+  count: query.count,
+})
 const tab = ref('ra')
 const tabs = computed(() => ([
   { label: mobile.value ? 'RA' : 'Red de Abonado', name: 'ra', badge: store.count.ra },

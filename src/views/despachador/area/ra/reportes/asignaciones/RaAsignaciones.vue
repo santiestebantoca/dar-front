@@ -2,14 +2,15 @@
 import CentralZona from "./CentralZona.vue"
 import CentralZonaDestinatario from "./CentralZonaDestinatario.vue"
 import DestinatarioDrag from "@/views/despachador/area/base/DestinatarioDrag.vue"
-import useDestinatarios from '@/stores/despachador-destinatarios'
+import { useDespachadorDestinatarios } from '@/stores/despachador'
 import Statusinfo from '@/views/despachador/base/Statusinfo.vue'
 import { useTeleportTarget } from '@/use/useTeleportTarget'
 import { breakpointsBootstrapV5, useBreakpoints } from "@vueuse/core"
 import { useElementBounding, useWindowSize } from "@vueuse/core"
-import { watch } from 'vue'
+import { watch, computed, inject } from 'vue'
 
-const destinatarios = useDestinatarios()
+const area = inject('despachador:area')
+const destinatarios = useDespachadorDestinatarios(() => area.value?.id)
 const target = useTeleportTarget('#despachador-status')
 const breakpoints = useBreakpoints(breakpointsBootstrapV5)
 const lgDown = breakpoints.smaller('lg')

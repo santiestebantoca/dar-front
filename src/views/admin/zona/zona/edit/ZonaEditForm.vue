@@ -1,21 +1,22 @@
 <script setup>
 const props = defineProps(['id', 'back'])
 
-import useHandleSubmit from '@/use/useHandleSubmit.js'
-import useStore from '@/stores/admin-zonas'
+import { useAdminZonaUpdate } from '@/stores/admin-zonas'
+import { mapearErroresValidacion } from '@/lib/validacion'
 import NombreInput from '../../base/inputs/ZonaNombreInput.vue'
 import DescripcionInput from '../../base/inputs/ZonaDescripcionInput.vue'
-import { ref, watch } from 'vue'
+import { ref, watch, inject } from 'vue'
 
-const process = useHandleSubmit()
-const store = useStore()
+const detalle = inject('admin-zonas:detalle')
+const { mutateAsync: actualizar } = useAdminZonaUpdate()
 const sending = ref(false)
 const form = ref({
   nombre: null,
   descripcion: null,
 })
 const result = ref({ errors: {} })
-watch(() => store.zona.data, d => {
+watch(() => detalle.zona.value, d => {
+  if (!d) return
   form.value = {
     nombre: d.nombre,
     descripcion: d.descripcion,
@@ -27,18 +28,17 @@ const validate = () => {
   result.value = { errors }
   return !Object.keys(errors).length
 }
-const submit = () => {
+const submit = async () => {
   if (!validate()) return
   sending.value = true
-  store.zona.put({ id: props.id, data: form.value })
-    .then(res => process.PUT(res.data,
-      () => {
-        store.zona.get(props.id)
-        store.zonas.get()
-        props.back()
-      },
-      errors => result.value.errors = errors))
-    .finally(() => sending.value = false)
+  try {
+    await actualizar({ id: props.id, data: form.value })
+    props.back()
+  } catch (err) {
+    result.value.errors = mapearErroresValidacion(err)
+  } finally {
+    sending.value = false
+  }
 }
 </script>
 

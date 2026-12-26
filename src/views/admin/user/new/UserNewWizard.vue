@@ -2,25 +2,32 @@
 <script setup>
 const props = defineProps({ back: Function })
 
-import useSnackbarStore from '@/stores/snackbar'
-import useStore from '@/stores/admin-users'
+import { useNotificaciones } from '@/composables/useNotificaciones'
+import { useAdminUsuarioQuery, useAdminUsuarioDelete } from '@/stores/admin-users'
 import UserForm from './UserNewForm.vue'
 import UserGruposForm from '../user/grupos/UserGruposForm.vue'
 import UserAreasForm from '../user/areas/UserAreasForm.vue'
-import { ref, watch, computed, onBeforeUnmount } from 'vue'
+import { ref, watch, computed, onBeforeUnmount, provide } from 'vue'
 
-const snackbar = useSnackbarStore()
-const store = useStore()
+const { exito } = useNotificaciones()
 const wizard = ref(1)
 const id = ref(null)
 const terminated = computed(() => wizard.value === 4)
-watch(id, id => store.user.get(id).then(() => wizard.value++))
-watch(terminated, () => {
-  snackbar.add('Registro creado.')
-  store.users.get().then(() => props.back())
+const detalle = useAdminUsuarioQuery(() => id.value)
+provide('admin-users:detalle', detalle)
+const { mutate: eliminar } = useAdminUsuarioDelete()
+watch(id, async nuevo => {
+  if (!nuevo) return
+  await detalle.refetch()
+  wizard.value++
+})
+watch(terminated, value => {
+  if (!value) return
+  exito('Registro creado.')
+  props.back()
 })
 onBeforeUnmount(() => {
-  if (id.value && !terminated.value) store.user.del(id.value)
+  if (id.value && !terminated.value) eliminar(id.value)
 })
 //
 // wizard nav

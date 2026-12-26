@@ -3,12 +3,12 @@ const props = defineProps({ grid: Boolean, newItem: Function, linkItem: Function
 
 import UsersFilter from './filter/UsersFilter.vue'
 import UsersGrid from './UsersGrid.vue'
-import useStore from '@/stores/admin-users'
-import { onUnmounted } from 'vue'
+import { useAdminUsuariosLista } from '@/stores/admin-users'
+import { onUnmounted, provide } from 'vue'
 
-const store = useStore().users
-store.get()
-onUnmounted(store.$reset)
+const lista = useAdminUsuariosLista()
+provide('admin-users:lista', lista)
+onUnmounted(() => lista.reset())
 </script>
 
 <template>

@@ -7,10 +7,15 @@
 const error = defineModel('error')
 const value = defineModel()
 
-import useStore from '@/stores/buzon'
-import { ref, computed, watch, onMounted } from 'vue'
+import { useClavesWidget } from '@/stores/buzon'
+import { ref, computed, reactive, watch, onMounted } from 'vue'
 
-const claves = useStore().claves
+const widget = useClavesWidget()
+const claves = reactive({
+  search: widget.search,
+  widget: widget.widget,
+  history: widget.history,
+})
 const focus = ref(null) // input focus
 onMounted(() => claves.search = null)
 const emit = defineEmits(['select'])

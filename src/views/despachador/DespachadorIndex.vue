@@ -1,39 +1,27 @@
-<script setup>
+<script setup lang="ts">
+import MainLayout from '@/layouts/MainLayout.vue'
 import Header from '@/views/app/AppHeader.vue'
 import Breadcrumb from './Breadcrumb.vue'
-import useDespachador from '@/stores/despachador'
-import { ref, inject } from 'vue'
+import { useDespachadorAreasQuery, useDespachadorGruposQuery } from '@/stores/despachador'
+import { computed, inject, type ComputedRef } from 'vue'
 
-const mobile = inject('app:mobile')
-const loading = inject('app:loading')
-const despachador = useDespachador()
-const ready = ref(false)
-loading.value++
-Promise.all([
-  despachador.areas.get(),
-  despachador.grupos.get() // UX
-]).then(() => {
-  loading.value--
-  ready.value = true
-})
+const mobile = inject<ComputedRef<boolean>>('app:mobile')
+const areas = useDespachadorAreasQuery()
+const grupos = useDespachadorGruposQuery()
+const ready = computed(() => !areas.isPending.value && !grupos.isPending.value)
 </script>
 
 <template>
-  <app-layout :view="mobile ? 'lhh lpr lff' : 'hHh lpr fff'">
-    <app-header>
+  <MainLayout :view="mobile ? 'lhh lpr lff' : 'hHh lpr fff'">
+    <template #header-content>
       <Header title="Despachador" />
       <Breadcrumb />
-    </app-header>
-    <app-footer>
-      <div id="app-footer-content" />
-    </app-footer>
-    <app-page-container>
-      <app-page>
-        <div class="status" id="despachador-status" :class="{ mobile, large: !mobile }" />
-        <router-view v-if="ready" />
-      </app-page>
-    </app-page-container>
-  </app-layout>
+    </template>
+    <template #page-content>
+      <div class="status" id="despachador-status" :class="{ mobile, large: !mobile }" />
+      <router-view v-if="ready" />
+    </template>
+  </MainLayout>
 </template>
 
 <style scoped>

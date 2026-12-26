@@ -1,0 +1,7 @@
+export { useAreasAdministradasQuery } from './useAreasAdministradasQuery'
+export { useTerritoriosAdministradosQuery } from './useTerritoriosAdministradosQuery'
+export { useAdminGruposQuery } from './useAdminGruposQuery'
+export { useAdminSmsgruposQuery } from './useAdminSmsgruposQuery'
+export { useAdminAuthgroupsQuery } from './useAdminAuthgroupsQuery'
+export { useAdminCatalogosQuery } from './useAdminCatalogosQuery'
+export { provideAdminTerritorio, useAdminTerritorio } from './territorioContext'

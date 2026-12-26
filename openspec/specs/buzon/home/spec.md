@@ -7,11 +7,11 @@ Describe la entrada y pantalla principal del módulo de buzón del destinatario:
 ## Requirements
 
 ### Requirement: Carga inicial del módulo de buzón
-Al entrar a `/buzon`, la aplicación SHALL consultar `GET /buzon/claves` e interpretar cada fila como `[id, clave, tipo, caption]`. La vista hija del módulo (inicio o reportes) SHALL NOT renderizarse hasta que la carga de claves se complete con éxito. La cabecera SHALL mostrar el título "Buzón" y un breadcrumb que en el inicio muestra "Bienvenido" y en las vistas de reportes permite alternar entre "RA Reportes" y "TP Reportes" mediante un menú desplegable, además de un enlace de inicio al buzón.
+Al entrar a `/buzon`, la aplicación SHALL consultar `GET /buzon/claves` e interpretar cada fila de `data` como un objeto con nombre `{ id, clave, tipo_clave, descripcion }`. La vista hija del módulo (inicio o reportes) SHALL NOT renderizarse hasta que la carga de claves se complete con éxito. La cabecera SHALL mostrar el título "Buzón" y un breadcrumb que en el inicio muestra "Bienvenido" y en las vistas de reportes permite alternar entre "RA Reportes" y "TP Reportes" mediante un menú desplegable, además de un enlace de inicio al buzón.
 
 #### Scenario: Carga exitosa de claves
 - **WHEN** el destinatario autenticado entra a `/buzon`
-- **THEN** se consulta `GET /buzon/claves`, se guardan las claves y se renderiza la vista hija solicitada
+- **THEN** se consulta `GET /buzon/claves`, se guardan las claves como objetos con nombre y se renderiza la vista hija solicitada
 
 #### Scenario: Fallo de carga de claves
 - **WHEN** `GET /buzon/claves` falla
@@ -82,7 +82,7 @@ Al montar el selector de claves SHALL limpiarse el texto de búsqueda anterior. 
 - **THEN** el campo muestra el estilo de advertencia
 
 ### Requirement: Contrato de los endpoints del buzón
-`GET /buzon/claves` SHALL requerir sesión y devolver filas `[id, clave, tipo_clave, descripcion]`. `GET /buzon/pending` SHALL requerir sesión, aceptar `atelefono` opcional (por defecto `auth.user.telefono`) y contar folios RA e ids TP distintos con `buzon_deshabilitado` no verdadero. `GET /buzon/asignaciones` SHALL requerir sesión, aceptar `destinatario_id` opcional y devolver `{ ra, tp }` con territorio, área y central o zona.
+`GET /buzon/claves` SHALL requerir sesión y devolver `{ data: [{ id, clave, tipo_clave, descripcion }], meta: { total } }`. `GET /buzon/pending` SHALL requerir sesión, aceptar `atelefono` opcional (por defecto `auth.user.telefono`) y devolver `{ ra, tp }` contando folios RA e ids TP distintos con `buzon_deshabilitado` no verdadero. `GET /buzon/asignaciones` SHALL requerir sesión, aceptar `destinatario_id` opcional y devolver `{ ra: [{ territorio, area, zona, central }], tp: [{ territorio, area, zona }] }` con objetos con nombre. Las peticiones sin sesión SHALL responder HTTP 401 con JSON `{ message }`.
 
 #### Scenario: Contadores de pendientes
 - **WHEN** el destinatario consulta `GET /buzon/pending`
@@ -94,4 +94,4 @@ Al montar el selector de claves SHALL limpiarse el texto de búsqueda anterior. 
 
 #### Scenario: Asignaciones del destinatario
 - **WHEN** se consulta `GET /buzon/asignaciones` sin `destinatario_id`
-- **THEN** el backend devuelve las filas RA y TP del destinatario de la sesión
+- **THEN** el backend devuelve las filas RA y TP del destinatario de la sesión como objetos con nombre en `{ ra, tp }`

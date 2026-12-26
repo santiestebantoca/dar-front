@@ -2,29 +2,18 @@
 const value = defineModel()
 const props = defineProps({ reporte: Object })
 
-import useReportes from '@/stores/despachador-tp-reportes'
+import { useTpDespachadoQuery, useTpDespachadoUpdate } from '@/stores/tp'
 import BloqueDespachos from '@/views/despachador/area/base/BloqueDespachos.vue'
-import { ref, watch } from 'vue'
+import { ref, computed } from 'vue'
 
-const reportes = useReportes()
-watch(() => reportes.update, () => show.value && getDespachos())
-const despachos = ref(null)
+const params = computed(() => ({ averia_id: props.reporte.id }))
 const show = ref(false)
-watch(show, show => {
-  if (show) {
-    despachos.value = null
-    getDespachos()
-  }
-})
-const getDespachos = () => {
-  const params = { averia_id: props.reporte.id }
-  reportes.despachos.get(params)
-    .then(res => despachos.value = res)
-}
-const mute = telefono => {
+const query = useTpDespachadoQuery(params, () => show.value)
+const { mutateAsync: actualizarDespacho } = useTpDespachadoUpdate()
+const despachos = computed(() => show.value ? (query.despachos.value ?? null) : null)
+const mute = async telefono => {
   const averia_id = props.reporte.id
-  reportes.despachos.put({ averia_id, telefono })
-    .then(() => getDespachos())
+  await actualizarDespacho({ averia_id, telefono })
 }
 </script>
 

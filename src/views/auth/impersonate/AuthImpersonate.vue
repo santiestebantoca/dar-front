@@ -1,21 +1,28 @@
-<script setup>
+<script setup lang="ts">
 import ImpersonateSearch from './ImpersonateSearch.vue'
 import ImpersonateUser from './ImpersonateUser.vue'
 import ImpersonateUsers from './ImpersonateUsers.vue'
-import useAuthStore from '@/stores/auth'
-import { computed } from 'vue'
+import { useAuthQuery, useImpersonateQuery } from '@/stores/auth'
+import { computed, provide } from 'vue'
 
-const auth = useAuthStore()
-const list = computed(() => auth.impersonate.users.isFiltered)
+const { authUser } = useAuthQuery()
+const impersonate = useImpersonateQuery()
+provide('auth:impersonate', impersonate)
+const list = computed(() => impersonate.isFiltered.value)
+const canSearch = computed(() => Boolean(
+  authUser.value && 'can_impersonate' in authUser.value && authUser.value.can_impersonate
+))
 </script>
 
 <template>
   <div class="grid">
     <div class="card border-0 pt-md-4">
       <div class="header">
-        <bs-btn-back to="/home" style="margin-left: -8px;" class="a" />
+        <BButton to="/home" variant="link" class="link-dark wh-34 a ms-n2" aria-label="Volver a Inicio">
+          <ILucideArrowLeft class="center" />
+        </BButton>
         <h5 class="mb-0 b">Personificar</h5>
-        <ImpersonateSearch class="c" />
+        <ImpersonateSearch v-if="canSearch" class="c" />
       </div>
       <div class="overflow-auto mt-3">
         <ImpersonateUsers v-if="list" />
@@ -32,7 +39,7 @@ const list = computed(() => auth.impersonate.users.isFiltered)
   min-height: inherit;
 }
 
-/** header */
+/* header */
 
 .header {
   margin-top: .25rem;

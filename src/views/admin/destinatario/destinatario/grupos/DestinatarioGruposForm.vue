@@ -11,18 +11,19 @@ const props = defineProps({
   end: Boolean
 })
 
-import useAdminStore from '@/stores/admin'
+import { useAdminDestinatarioGrupoAdd, useAdminDestinatarioGrupoRemove } from '@/stores/admin-destinatarios'
 import GruposCheck from '../../base/inputs/DestinatarioGruposCheck.vue'
 import { ref, watch, inject } from 'vue'
 
-const loading = inject('app:loading')
-const admin = useAdminStore()
+const detalle = inject('admin-destinatarios:detalle')
+const { mutateAsync: agregarGrupo } = useAdminDestinatarioGrupoAdd()
+const { mutateAsync: quitarGrupo } = useAdminDestinatarioGrupoRemove()
 const form = ref({
   grupos: []
 })
-watch(() => admin.destinatarios.destinatario.data, d => {
+watch(() => detalle.destinatario.value, d => {
   form.value = {
-    grupos: d.grupos?.map(e => e.id)
+    grupos: d?.grupos?.map(e => e.id) ?? []
   }
 }, { immediate: true })
 // submit on `areas` change
@@ -31,13 +32,10 @@ watch(() => form.value.grupos, (to, from) => {
   if (from.length > to.length) update(from.find(d => !to.includes(d)), 'del')
 })
 const update = async (grupo_id, action) => {
-  loading.value++
-  await admin.destinatarios.destinatario.grupos[action]({
-    destinatario_id: props.id,
-    grupo_id
-  })
-  await admin.destinatarios.destinatario.get(props.id)
-  loading.value--
+  const payload = { destinatario_id: props.id, grupo_id }
+  if (action === 'post') await agregarGrupo(payload)
+  else await quitarGrupo(payload)
+  await detalle.refetch()
 }
 </script>
 

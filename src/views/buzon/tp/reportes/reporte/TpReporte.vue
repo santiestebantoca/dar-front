@@ -10,13 +10,31 @@ import SeleccionarCierre from './widgets/SeleccionarCierre.vue'
 import SeleccionarPiezasCierre from './widgets/SeleccionarPiezasCierre.vue'
 import SeleccionarMantenimiento from './widgets/SeleccionarMantenimiento.vue'
 import SeleccionarPiezasMantenimiento from './widgets/SeleccionarPiezasMantenimiento.vue'
-import useSnackbar from '@/stores/snackbar'
-import useStore from '@/stores/buzon-tp'
-import { computed, ref, inject } from 'vue'
+import { useNotificaciones } from '@/composables/useNotificaciones'
+import { useBuzonTpReporteQuery, useBuzonTpOpcionesQuery, useBuzonTpReporteUpdate } from '@/stores/buzon-tp'
+import { computed, ref, inject, reactive, provide, watch } from 'vue'
 
-const loading = inject('app:loading')
 const mobile = inject('app:mobile')
-const store = useStore().reporte
+const { error } = useNotificaciones()
+const lista = inject('buzon-tp', null)
+const reporteQuery = useBuzonTpReporteQuery(() => props.id)
+const opcionesQuery = useBuzonTpOpcionesQuery(() => props.id)
+const { mutateAsync: actualizarReporte } = useBuzonTpReporteUpdate()
+const optionsData = computed(() => ({
+  estados: [],
+  mantenimiento: [],
+  piezas_pendientes: [],
+  piezas_cierre: [],
+  piezas_mtto: [],
+  ...opcionesQuery.opciones.value,
+}))
+const store = reactive({
+  data: reporteQuery.reporte,
+  options: { data: optionsData },
+  get: () => reporteQuery.refetch(),
+  put: ({ id, data }) => actualizarReporte({ id, data }),
+})
+provide('buzon-tp:reporte', store)
 const form = ref({ // los valores por defecto son los del get
   estados: [], // Show in `Pendiente` UI
   piezas_pendientes: [], // Show in `Pendiente` UI
@@ -54,52 +72,53 @@ const init = () => {
     dialog.value = true
   }
   else {
-    const snackbar = useSnackbar()
-    snackbar.add({
-      text: 'Avería no existe',
-      color: 'danger',
-      icon: 'lucide-triangle-alert'
-    })
-    loading.value++
-    useStore().reportes
-      .get() // update `reportes`
-      .then(() => loading.value--)
+    error('Avería no existe')
+    if (lista?.get) lista.get()
     props.back()
   }
-  loading.value--
 }
+let inicializado = false
+watch(
+  [() => reporteQuery.status.value, () => opcionesQuery.status.value],
+  ([estadoReporte, estadoOpciones]) => {
+    if (estadoReporte === 'success' && estadoOpciones === 'success' && !inicializado) {
+      inicializado = true
+      init()
+    }
+  },
+  { immediate: true }
+)
 // str to values
 const estadosValues = strVal => {
   const discarded = ['PENDIENTE POR VISITAR', 'PENDIENTE POR FRAUDE EN CIERRE ANTERIOR']
   return strVal
     ? strVal
-      .replace(', ', ', PENDIENTE POR ') // from the second element, they does'nt send `PENDIENTE POR ` 
+      .replace(', ', ', PENDIENTE POR ') // from the second element, they does'nt send `PENDIENTE POR `
       .split(', ')
       .filter(name => !discarded.includes(name)) // discarded are not associated to any value
-      .map(name => store.options.data.estados.find(d => d.display_name === name).value)
+      .map(name => store.options.data.estados.find(d => d.display_name === name)?.value)
+      .filter(value => value !== undefined)
     : []
 }
 const piezas_pendientesValues = strVal => strVal
   ? strVal
     .split(', ')
-    .map(name => store.options.data.piezas_pendientes.find(d => d.display_name === name).value)
+    .map(name => store.options.data.piezas_pendientes.find(d => d.display_name === name)?.value)
+    .filter(value => value !== undefined)
   : []
 const piezas_cierreValues = strVal => strVal
   ? strVal
     .split(', ')
-    .map(name => store.options.data.piezas_cierre.find(d => d.display_name === name).value)
+    .map(name => store.options.data.piezas_cierre.find(d => d.display_name === name)?.value)
+    .filter(value => value !== undefined)
   : []
 const piezas_mttoValues = strVal => strVal
   ? strVal
     .split(', ')
-    .map(name => store.options.data.piezas_mtto.find(d => d.display_name === name).value)
+    .map(name => store.options.data.piezas_mtto.find(d => d.display_name === name)?.value)
+    .filter(value => value !== undefined)
   : []
 //
-loading.value++
-Promise.all([
-  store.get(props.id),
-  store.options.get(props.id)
-]).then(init)
 const headerData = computed(() => ([
   { label: 'Número telefónico', value: store.data.numero_telefonico },
   { label: 'Identificativo', value: store.data.identificativo },
@@ -110,30 +129,20 @@ const pendienteData = computed(() => ([
   { label: 'Borrado de alarma', value: store.data.borrado_de_alarma ? 'True' : 'False' },
   { label: 'Código de alarma', value: store.data.codigos_de_alarma },
 ]))
-// const cierreData = computed(() => ([
-//   { label: 'Borrado de alarma', value: store.data.borrado_de_alarma ? 'True' : 'False' },
-//   { label: 'Código de alarma', value: store.data.codigos_de_alarma },
-// ]))
 const result = ref(null)
-const submit = () => {
+const submit = async () => {
   sending.value = true
-  store.put({ id: props.id, data: form.value })
-    .then(res => {
-      result.value = res.data
-      Promise.all([
-        store.get(props.id),
-        useStore().reportes.get()
-      ]).then(props.back)
-    })
-    // .then(res => process.PUT(res.data,
-    //   () => {
-    //     Promise.all([
-    //       store.get(props.id),
-    //       useStore().reportes.get()
-    //     ]).then(props.back)
-    //   },
-    //   errors => result.value.errors = errors))
-    .finally(() => sending.value = false)
+  try {
+    const res = await store.put({ id: props.id, data: form.value })
+    result.value = res
+    await Promise.all([
+      reporteQuery.refetch(),
+      lista?.get ? lista.get() : Promise.resolve(),
+    ])
+    props.back()
+  } finally {
+    sending.value = false
+  }
 }
 </script>
 

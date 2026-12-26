@@ -1,19 +1,19 @@
 <script setup>
-import useDestinatarios from '@/stores/despachador-destinatarios'
-import useTP_Asignaciones from '@/stores/despachador-tp-asignaciones'
+import { useTpZonasQuery, useTpAsignacionesQuery } from '@/stores/tp'
+import { useDespachadorDestinatarios } from '@/stores/despachador'
 import GrupoAsignaciones from './GrupoAsignaciones.vue'
-import useZonas from '@/stores/despachador-tp-zonas'
 import { useRoute } from 'vue-router'
-import { ref, computed, inject } from 'vue'
+import { ref, computed, reactive, inject, watch } from 'vue'
 
-const loading = inject('app:loading')
-const zonasStore = useZonas()
-const asignacionesStore = useTP_Asignaciones()
-const destinatariosStore = useDestinatarios()
 const route = useRoute()
+const area_id = computed(() => route.params.id)
+const zonasQuery = useTpZonasQuery(area_id)
+const asignacionesQuery = useTpAsignacionesQuery(area_id)
+const destinatariosQuery = useDespachadorDestinatarios(area_id)
+const zonas = computed(() => zonasQuery.zonas.value)
+const asignacionesStore = reactive({ data: asignacionesQuery.asignaciones })
 const up = ref(null)
 const tab = ref(null)
-const zonas = computed(() => zonasStore.data)
 const tabs = computed(() =>
   up.value && [
     {
@@ -25,24 +25,24 @@ const tabs = computed(() =>
 const asignaciones = computed(() =>
   asignacionesStore.data.map(a => ({
     ...a,
-    destinatario: destinatariosStore.data.find(d => d.id === a.destinatario_id)
+    destinatario: destinatariosQuery.data.value.find(d => d.id === a.destinatario_id)
   })))
 const initTab = () => {
   if (zonas.value.length) tab.value = 1
   else tab.value = 0
   up.value = true
 }
-const created = async () => {
-  const area_id = route.params.id
-  loading.value++
-  await Promise.all([
-    zonasStore.get(area_id),
-    asignacionesStore.get(area_id)
-  ])
-  initTab()
-  loading.value--
-}
-created()
+let inicializado = false
+watch(
+  [() => zonasQuery.status.value, () => asignacionesQuery.status.value],
+  ([a, b]) => {
+    if (!inicializado && a === 'success' && b === 'success') {
+      inicializado = true
+      initTab()
+    }
+  },
+  { immediate: true }
+)
 </script>
 
 <template>

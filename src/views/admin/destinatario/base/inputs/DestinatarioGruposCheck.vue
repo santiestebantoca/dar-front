@@ -2,11 +2,11 @@
 const error = defineModel('error')
 const value = defineModel('value', { default: [] })
 
-import useAdminStore from '@/stores/admin'
+import { useAdminGruposQuery } from '@/stores/admin'
 import { watch, computed } from 'vue'
 
-const admin = useAdminStore()
-const items = computed(() => admin.env.grupos.data)
+const { grupos } = useAdminGruposQuery()
+const items = computed(() => grupos.value)
 
 watch(value, () => error.value = null)
 </script>

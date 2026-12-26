@@ -2,59 +2,71 @@
   form.destinatario defines the login type for UI, the route for forward navigation
   and the login method for the backend 
  -->
-<script setup>
-const props = defineProps({
-  index: Function,
-  buzon: Function,
-  unauthorized: Function,
-  info: Function
-})
-
+<script setup lang="ts">
 import AppInfo from '@/views/app/AppInfo.vue'
 import Descargar from './Descargar.vue'
 import Contactos from './Contactos.vue'
-import useSnackbarStore from '@/stores/snackbar'
-import useAuthStore from '@/stores/auth'
+import BotonEnvio from '@/components/commons/BotonEnvio.vue'
+import { useLogin } from '@/stores/auth'
+import type { AuthUser, LoginCredentials } from '@/types/models'
 import UIcon from '@/components/commons/unplugin-icons/UIcon.vue'
 import { useStorage } from '@vueuse/core'
-import { ref, computed, watch, inject } from 'vue'
+import { ref, computed, watch, inject, type ComputedRef } from 'vue'
 
-const mobile = inject('app:mobile')
-const snackbar = useSnackbarStore()
-const auth = useAuthStore()
-const sending = ref(false)
-const result = ref({ errors: {} })
-const type = ref('password')
+const props = defineProps<{
+  index: () => void
+  buzon: () => void
+  unauthorized: () => void
+}>()
+
+const mobile = inject<ComputedRef<boolean>>('app:mobile', computed(() => false))
+const { mutateAsync: iniciarSesion, asyncStatus } = useLogin()
+const sending = computed(() => asyncStatus.value === 'loading')
+const errors = ref<Record<string, string>>({})
+const alert = ref(0)
+const type = ref<'password' | 'text'>('password')
+const descargar = ref(false)
+const contactos = ref(false)
+const info = ref(false)
 const destinatario = useStorage('dar_views_auth_login_type', false)
-const formDefault = {
+const formDefault: LoginCredentials = {
   username: null,
   password: null,
-  destinatario: destinatario.value
+  destinatario: Boolean(destinatario.value)
 }
-const form = ref({ ...formDefault })
+const form = ref<LoginCredentials>({ ...formDefault })
+const destinatarioModel = computed({
+  get: () => Boolean(form.value.destinatario),
+  set: (val: boolean) => { form.value.destinatario = Boolean(val) }
+})
 watch(() => form.value.destinatario, val => {
-  form.value.username = form.value.password = null
-  destinatario.value = val
+  form.value.username = null
+  form.value.password = null
+  destinatario.value = Boolean(val)
+  alert.value = 0
 })
 const icon = computed(() => type.value === 'password' ? 'lucide-eye' : 'lucide-eye-off')
-const label = computed(() => sending.value ? 'Autenticando' : 'Iniciar sesión')
 const placeholder = computed(() => ({
   username: form.value.destinatario ? 'Teléfono' : 'Usuario',
   password: form.value.destinatario ? 'Pin' : 'Contraseña'
 }))
-function validate() {
-  const errors = {}
-  if (!form.value.username) errors.username = 'Valor requerido'
-  if (!form.value.password) errors.password = 'Valor requerido'
-  result.value = { errors }
-  return !Object.keys(errors).length
+const validate = () => {
+  errors.value = {}
+  if (!form.value.username) errors.value.username = 'Valor requerido'
+  if (!form.value.password) errors.value.password = 'Valor requerido'
+  return !Object.keys(errors.value).length
 }
-const submit = () => {
-  if (!validate()) return
-  sending.value = true
-  auth.login(form.value).then(process).finally(() => sending.value = false)
+const submit = async () => {
+  if (sending.value || !validate()) return
+  alert.value = 0
+  try {
+    const res = await iniciarSesion(form.value)
+    process(res)
+  } catch {
+    alert.value = 5000
+  }
 }
-function process(res) {
+const process = (res: AuthUser | null) => {
   if (res) {
     if (res.destinatario && (!res.activo || !res.clave))
       props.unauthorized()
@@ -63,32 +75,9 @@ function process(res) {
       else props.index()
     }
   }
-  else snackbar.add('Credenciales no válidas.')
+  else alert.value = 5000
 }
 const toggleType = () => type.value = type.value === 'password' ? 'text' : 'password'
-//
-// Actions
-const actions = ref([
-  {
-    on: null,
-    label: computed(() => mobile.value ? '' : 'Descargar'),
-    icon: 'lucide-download',
-    color: 'secondary'
-  },
-  {
-    on: null,
-    label: computed(() => mobile.value ? '' : 'Contactos'),
-    icon: 'lucide-contact',
-    color: 'secondary'
-  },
-  {
-    on: null,
-    label: computed(() => mobile.value ? '' : 'Información'),
-    icon: 'lucide-triangle-alert',
-    color: 'danger'
-  },
-])
-
 </script>
 
 <template>
@@ -96,27 +85,35 @@ const actions = ref([
     <div class="content-left bg--info">
       <h5 class="text-primary-emphasis fw-semibold">Inicio de sesión</h5>
       <div class="form-box">
-        <form @submit.prevent>
-          <bs-switch label="Buzón del destinatario" class="mb-3" v-model="form.destinatario" />
+        <BForm @submit.prevent="submit">
+          <BFormCheckbox v-model="destinatarioModel" switch class="mb-3">
+            Buzón del destinatario
+          </BFormCheckbox>
+          <BAlert v-model="alert" variant="danger" class="mb-3 small">
+            Credenciales no válidas.
+          </BAlert>
           <div class="position-relative mb-3">
             <ILucideUser class="p-icon" />
-            <input type="text" class="form-control" name="username" :placeholder="placeholder.username"
-              v-model="form.username">
-            <div class="invalid-feedback d-block" v-text="result.errors.username" />
+            <BFormInput v-model="form.username" name="username" :placeholder="placeholder.username"
+              :state="errors.username ? false : undefined" autocomplete="username" />
+            <div class="invalid-feedback d-block" v-text="errors.username" />
           </div>
           <div class="position-relative mb-3">
             <ILucideLock class="p-icon" />
-            <input :type="type" class="form-control" name="password" :placeholder="placeholder.password"
-              v-model="form.password">
-            <div class="invalid-feedback d-block" v-text="result.errors.password" />
+            <BFormInput v-model="form.password" :type="type" name="password" :placeholder="placeholder.password"
+              :state="errors.password ? false : undefined" autocomplete="current-password" />
+            <div class="invalid-feedback d-block" v-text="errors.password" />
             <div class="position-absolute top-0 end-0" @click.stop="toggleType">
               <UIcon :name="icon" style="font-size: 1.1rem; margin: 10px" />
             </div>
           </div>
           <div class="mt-4">
-            <bs-btn @click="submit" :label="label" color="primary" :disabled="sending" class="w-100 lh-lg" />
+            <BotonEnvio type="submit" variant="primary" :loading="sending" texto-cargando="Autenticando..."
+              class="w-100 lh-lg">
+              Iniciar sesión
+            </BotonEnvio>
           </div>
-        </form>
+        </BForm>
       </div>
       <div class="p-3"></div>
     </div>
@@ -125,10 +122,21 @@ const actions = ref([
       <h4 class="mt-4 text-primary-emphasis">DESPACHADOR AUTOMÁTICO DE REPORTES</h4>
     </div>
     <div class="content-bottom hstack gap-3 justify-content-center bg-light-2 rounded-top-3">
-      <bs-btn v-for="action in actions" v-bind="action" flat @click="action.on = true" />
-      <Descargar v-model="actions[0].on" />
-      <Contactos v-model="actions[1].on" />
-      <AppInfo v-model="actions[2].on" />
+      <BButton variant="link" class="link-secondary" @click="descargar = true">
+        <UIcon name="lucide-download" />
+        <span v-if="!mobile" class="ms-1">Descargar</span>
+      </BButton>
+      <BButton variant="link" class="link-secondary" @click="contactos = true">
+        <UIcon name="lucide-contact" />
+        <span v-if="!mobile" class="ms-1">Contactos</span>
+      </BButton>
+      <BButton variant="link" class="link-danger" @click="info = true">
+        <UIcon name="lucide-triangle-alert" />
+        <span v-if="!mobile" class="ms-1">Información</span>
+      </BButton>
+      <Descargar v-model="descargar" />
+      <Contactos v-model="contactos" />
+      <AppInfo v-model="info" />
     </div>
   </div>
 </template>

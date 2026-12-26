@@ -8,11 +8,10 @@ const DIRECTFIELD = 'name'
 import TerritorioSelect from './TerritorioSelect.vue'
 import AreaSelect from './AreaSelect.vue'
 import AuthGroupSelect from './AuthGroupSelect.vue'
-import useStore from '@/stores/admin'
-import { ref, computed, watch } from 'vue'
+import { provideAdminTerritorio } from '@/stores/admin'
+import { ref, computed, watch, inject } from 'vue'
 
-const admin = useStore()
-const store = admin.users.users
+const lista = inject('admin-users:lista')
 const dropdown = ref(null)
 const formDefault = {
   name: null,
@@ -28,28 +27,32 @@ const monitor = ref(null)
 //
 const submit = () => {
   const validEntries = Object.entries(form.value).filter(([k, v]) => v)
-  store.query = Object.fromEntries(validEntries)
+  lista.aplicar(Object.fromEntries(validEntries))
   dropdown.value = false
   //
+  const query = lista.filtro.value
   let text = []
-  if (store.query.name) text.push(store.query.name)
-  if (store.query.blocked) text.push('estado:blocked')
-  if (store.query.no_area) text.push('-area')
-  else if (store.query.area) text.push('area:' + label.value.area)
-  else if (store.query.territorio) text.push('terr:' + label.value.territorio)
-  if (store.query.group) text.push('rol:' + label.value.group)
+  if (query.name) text.push(query.name)
+  if (query.blocked) text.push('estado:blocked')
+  if (query.no_area) text.push('-area')
+  else if (query.area) text.push('area:' + label.value.area)
+  else if (query.territorio) text.push('terr:' + label.value.territorio)
+  if (query.group) text.push('rol:' + label.value.group)
   monitor.value = text.join(' ')
 }
 const reset = () => {
   form.value = { ...formDefault }
   submit()
 }
-const filtered = computed(() => store.isFiltered)
-const direct = computed(() => !filtered.value || ((filtered.value === 1) && store.query[DIRECTFIELD]))
+const filtered = computed(() => lista.isFiltered.value)
+const direct = computed(() => {
+  const query = lista.filtro.value
+  return !filtered.value || ((Object.keys(query).length === 1) && query[DIRECTFIELD])
+})
+provideAdminTerritorio(computed(() => form.value.territorio))
 //
 // special relationships between fields (values and behaviors)
-watch(() => form.value.territorio, v => {
-  admin.env.areas.territorio = v
+watch(() => form.value.territorio, () => {
   form.value.area = undefined
 })
 watch(() => form.value.no_area, () => form.value.territorio = form.value.area = undefined)

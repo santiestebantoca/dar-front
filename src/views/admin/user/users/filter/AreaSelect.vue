@@ -3,12 +3,12 @@ const value = defineModel()
 const label = defineModel('label')
 const props = defineProps({ disabled: Boolean })
 
-import useStore from '@/stores/admin'
+import { useAreasAdministradasQuery, useAdminTerritorio } from '@/stores/admin'
 import { ref, computed, watch } from 'vue'
 
-const admin = useStore()
+const { areas } = useAreasAdministradasQuery(useAdminTerritorio())
 const oneOption = ref(null)
-const options = computed(() => admin.env.areas.data)
+const options = computed(() => areas.value)
 
 watch(value, v => label.value = options.value.find(d => d.id === v)?.nombre)
 //

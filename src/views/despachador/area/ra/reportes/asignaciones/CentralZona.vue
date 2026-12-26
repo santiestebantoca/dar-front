@@ -1,18 +1,19 @@
 <script setup>
 import GrupoAsignacionesRA from './GrupoAsignaciones.vue'
-import useCentrales from '@/stores/despachador-ra-centrales'
-import useZonas from '@/stores/despachador-ra-zonas'
-import useAsignaciones from '@/stores/despachador-ra-asignaciones'
-import useDestinatarios from '@/stores/despachador-destinatarios'
+import { useRaCentralesQuery, useRaZonasQuery, useRaAsignacionesQuery } from '@/stores/ra'
+import { useDespachadorDestinatarios } from '@/stores/despachador'
 import { useRoute } from 'vue-router'
-import { ref, computed, inject } from 'vue'
+import { ref, computed, reactive, inject, watch } from 'vue'
 
-const loading = inject('app:loading')
 const route = useRoute()
-const centrales = useCentrales()
-const zonas = useZonas()
-const asignaciones = useAsignaciones()
-const destinatarios = useDestinatarios()
+const area_id = computed(() => route.params.id)
+const centralesQuery = useRaCentralesQuery(area_id)
+const zonasQuery = useRaZonasQuery(area_id)
+const asignacionesQuery = useRaAsignacionesQuery(area_id)
+const destinatariosQuery = useDespachadorDestinatarios(area_id)
+const centrales = reactive({ data: centralesQuery.centrales })
+const zonas = reactive({ data: zonasQuery.zonas })
+const asignaciones = reactive({ data: asignacionesQuery.asignaciones })
 const up = ref(null)
 const tab = ref(null)
 const tabs = computed(() => (
@@ -34,7 +35,7 @@ const tabs = computed(() => (
 const asignaciones_ = computed(() =>
   asignaciones.data.map(a => ({
     ...a,
-    destinatario: destinatarios.data.find(d => d.id === a.destinatario_id)
+    destinatario: destinatariosQuery.data.value.find(d => d.id === a.destinatario_id)
   })))
 const initTab = () => {
   if (centrales.data.length) tab.value = 1
@@ -42,16 +43,17 @@ const initTab = () => {
   else tab.value = 0
   up.value = true
 }
-const area_id = route.params.id
-loading.value++
-Promise.all([
-  centrales.get(area_id),
-  zonas.get(area_id),
-  asignaciones.get(area_id)
-]).then(() => {
-  loading.value--
-  initTab()
-})
+let inicializado = false
+watch(
+  [() => centralesQuery.status.value, () => zonasQuery.status.value, () => asignacionesQuery.status.value],
+  ([a, b, c]) => {
+    if (!inicializado && a === 'success' && b === 'success' && c === 'success') {
+      inicializado = true
+      initTab()
+    }
+  },
+  { immediate: true }
+)
 </script>
 
 <template>

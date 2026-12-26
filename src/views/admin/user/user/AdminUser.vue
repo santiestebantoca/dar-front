@@ -1,14 +1,13 @@
 <script setup>
 const props = defineProps({ id: Number })
 
-import useStore from '@/stores/admin-users'
-import { computed, inject } from 'vue'
+import { useAdminUsuarioQuery } from '@/stores/admin-users'
+import { computed, provide } from 'vue'
 
-const loading = inject('app:loading')
-const store = useStore().user
-const show = computed(() => store.data?.id === props.id)
-loading.value++
-store.get(props.id).then(() => loading.value--)
+const detalle = useAdminUsuarioQuery(() => props.id)
+provide('admin-users:detalle', detalle)
+const { usuario, isPending, isLoading } = detalle
+const show = computed(() => usuario.value?.id === props.id)
 </script>
 
 <template>

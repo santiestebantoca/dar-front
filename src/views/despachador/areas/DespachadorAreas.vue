@@ -2,15 +2,26 @@
 const props = defineProps({ territorio_id: Number })
 
 import Statusinfo from '../base/Statusinfo.vue'
-import useDespachador from '@/stores/despachador'
+import { useDespachadorAreasQuery } from '@/stores/despachador'
 import AreasTree from './AreasTree.vue'
 import { useTeleportTarget } from '@/use/useTeleportTarget'
-import { computed, watch } from 'vue'
+import { computed } from 'vue'
 
-const areas = useDespachador().areas
+const { areas } = useDespachadorAreasQuery()
 const target = useTeleportTarget('#despachador-status')
-watch(() => props.territorio_id, val => areas.territorio_id = val, { immediate: true })
-const data = computed(() => areas.asGroups) // [{ key: 1, values: [{ area }] }, ...]
+const filtradas = computed(() =>
+  props.territorio_id
+    ? areas.value.filter(area => area.territorio_id === props.territorio_id)
+    : areas.value
+)
+const data = computed(() => {
+  const grupos = new Map()
+  filtradas.value.forEach((area) => {
+    if (!grupos.has(area.territorio_id)) grupos.set(area.territorio_id, [])
+    grupos.get(area.territorio_id).push(area)
+  })
+  return [...grupos.entries()].map(([key, values]) => ({ key, values }))
+})
 const items = computed(() => data.value.map(d => ({
   id: d.values[0].territorio_id,
   label: d.values[0].territorio_nombre,
@@ -21,7 +32,11 @@ const items = computed(() => data.value.map(d => ({
     to: { name: 'despachador-area', params: { id: d.id } }
   }))
 })))
-const count = computed(() => areas.count)
+const count = computed(() => {
+  const rows = filtradas.value
+  const auto = rows.filter(area => area.automatico).length
+  return { total: rows.length, auto, noauto: rows.length - auto }
+})
 </script>
 
 <template>

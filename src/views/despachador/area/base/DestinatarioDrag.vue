@@ -1,34 +1,27 @@
 <script setup>
-import useDestinatarios from '@/stores/despachador-destinatarios'
-import useDestinatario from '@/stores/despachador-destinatario'
-// import GrupoSelectMultiple from './GrupoSelectMultiple.vue'
+import { useDespachadorDestinatarios, useDespachadorDestinatarioUpdate } from '@/stores/despachador'
 import DestinatarioList from './DestinatarioList.vue'
 import { ref, watch, inject } from 'vue'
 
-const loading = inject('app:loading')
-const destinatarios = useDestinatarios()
-const destinatario = useDestinatario()
-// const grupos = ref([]) // 'Grupo' selection
+const area = inject('despachador:area')
+const { data: destinatarios, refetch } = useDespachadorDestinatarios(() => area.value?.id)
+const { mutateAsync: actualizarDestinatario } = useDespachadorDestinatarioUpdate()
 const selection = ref([]) // destinatarios
 const selectedAll = ref(false) // SelectAll input value
-// watch(grupos, val => {
-//   destinatarios.grupos = val // apply filter to destinatarios.data
-//   selection.value = [] // That is the normal behavior of google
-//   selectedAll.value = false // Seems to be redundant but it isn't
-// }, { immediate: true })
 watch(selectedAll, to => {
   selection.value = to
-    ? destinatarios.data.map(d => ({ telefono: d.telefono, nombre: d.nombre, id: d.id }))
+    ? destinatarios.value.map(d => ({ telefono: d.telefono, nombre: d.nombre, id: d.id }))
     : []
 })
 const activate = async active => {
-  const data = { activo: active }
-  loading.value++
-  await Promise.all(
-    selection.value.map(({ id }) => destinatario.put({ id, data }))
-  ).catch(() => { })
-  await destinatarios.get()
-  loading.value--
+  try {
+    await Promise.all(
+      selection.value.map(({ id }) => actualizarDestinatario({ id, data: { activo: active } }))
+    )
+    await refetch()
+  } catch {
+    // El error lo notifica el interceptor global.
+  }
 }
 </script>
 

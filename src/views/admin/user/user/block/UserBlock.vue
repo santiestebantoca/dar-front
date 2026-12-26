@@ -1,33 +1,24 @@
 <script setup>
 const props = defineProps({ back: Function })
 
-import useSnackbarStore from '@/stores/snackbar'
-import useHandleSubmit from '@/use/useHandleSubmit.js'
-import useStore from '@/stores/admin-users'
+import { useNotificaciones } from '@/composables/useNotificaciones'
+import { useAdminUsuarioUpdate } from '@/stores/admin-users'
 import { ref, computed, inject } from 'vue'
 
-const loading = inject('app:loading')
-const process = useHandleSubmit()
-const snackbar = useSnackbarStore()
+const detalle = inject('admin-users:detalle')
+const { mutateAsync: actualizar } = useAdminUsuarioUpdate()
+const { exito } = useNotificaciones()
 const model = ref(true)
-const store = useStore()
-const user = computed(() => store.user.data)
-const submit = () => {
-  loading.value++
-  const data = { registration_key: user.value.blocked ? '' : 'blocked' }
-  store.user.put({ id: user.value.id, data })
-    .then(res => process.PUT(res.data,
-      () => Promise.all([
-        store.users.get(),
-        store.user.get(user.value.id)
-      ]).then(() => {
-        snackbar.add(msg.value[4])
-        model.value = false
-        loading.value--
-      }),
-      () => { }))
+const user = computed(() => detalle.usuario.value ?? {})
+const submit = async () => {
+  const bloqueado = user.value.blocked
+  const data = { registration_key: bloqueado ? '' : 'blocked' }
+  const mensaje = bloqueado ? 'Registro desbloqueado.' : 'Registro bloqueado.'
+  await actualizar({ id: user.value.id, data })
+  exito(mensaje)
+  model.value = false
 }
-const msg = ref(user.value.blocked
+const msg = computed(() => user.value.blocked
   ? ['desbloquear', 'permite', 'Desbloquear', 'Desbloquear registro', 'Registro desbloqueado.']
   : ['bloquear', 'impide', 'Bloquear', 'Bloquear registro', 'Registro bloqueado.']
 )

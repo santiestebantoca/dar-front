@@ -1,9 +1,9 @@
 <script setup>
 const dialog = defineModel()
 
-import useStore from '@/stores/buzon-ra'
+import { inject } from 'vue'
 
-const store = useStore().reportes
+const store = inject('buzon-ra')
 const submit = () => {
   store.order.apply()
   dialog.value = false

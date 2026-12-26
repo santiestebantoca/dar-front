@@ -1,54 +1,48 @@
 <script setup>
 const props = defineProps({ folio: String, back: Function })
 
-import useSnackbarStore from '@/stores/snackbar'
-import useStore from '@/stores/buzon-ra'
+import { useNotificaciones } from '@/composables/useNotificaciones'
+import { useBuzonRaCierre } from '@/stores/buzon-ra'
 import ClaveCierreSelect from './ClaveCierreSelect.vue'
 import InfoData from './InfoData.vue'
-import { ref, computed } from 'vue'
+import { ref, computed, inject } from 'vue'
 
-const snackbar = useSnackbarStore()
-const store = useStore()
-const cierre = store.cierre
-const reportes = store.reportes
-const reporte = computed(() => reportes.data.find(d => d.folio == props.folio))
+const { exito, error: notificarError } = useNotificaciones()
+const store = inject('buzon-ra')
+const { mutateAsync: cerrar } = useBuzonRaCierre()
+const reporte = computed(() => store.data.find(d => d.folio == props.folio))
 const dialog = ref(true)
 const claveCierre = ref(null)
 const sending = ref(null)
 const cerrado = ref(null)
-const submit = () => {
+const submit = async () => {
   const data = {
     folio: props.folio,
     clave_cierre: claveCierre.value
   }
   sending.value = true
-  cierre.post(data)
-    .then(res => {
-      if (res?.data) {
-        if (res.data.accepted) accepted(res.data.message)
-        else error(res.data.message)
-      } else error('La conexión con el servidor falló.')
-    })
-    .then(() => sending.value = false)
+  try {
+    const res = await cerrar(data)
+    if (res) {
+      if (res.accepted) accepted(res.message)
+      else error(res.message)
+    } else error('La conexión con el servidor falló.')
+  } catch {
+    error('La conexión con el servidor falló.')
+  } finally {
+    sending.value = false
+  }
 }
 const accepted = message => {
-  snackbar.add({
-    text: message,
-    color: 'success',
-    icon: 'lucide-circle-check'
-  })
+  exito(message)
   cerrado.value = true
   dialog.value = false
+  store.del(Number(props.folio))
 }
 const error = message => {
-  snackbar.add({
-    text: message,
-    color: 'danger',
-    icon: 'lucide-triangle-alert'
-  })
+  notificarError(message)
 }
 const hidden = () => {
-  cerrado.value && reportes.del(props.folio) // not before...
   props.back()
 }
 const carousel = ref(0)

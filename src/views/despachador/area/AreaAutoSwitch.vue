@@ -1,24 +1,36 @@
 <script setup>
-import useDespachador from '@/stores/despachador'
+import { useDespachadorAreaLogQuery, useDespachadorAreaUpdate } from '@/stores/despachador'
 import { ref, computed, inject } from 'vue'
 
-const loading = inject('app:loading')
 const mobile = inject('app:mobile')
 const area = inject('despachador:area')
+const { mutateAsync: actualizarArea } = useDespachadorAreaUpdate()
+const logQuery = useDespachadorAreaLogQuery(() => area.value?.id)
+const actualizando = ref(false)
 
 const dialog = ref(null)
-const despachador = useDespachador()
 const model = computed({
-  get() { return area.value.automatico },
-  set(val) {
-    const data = { params: { automatico: val } }
-    loading.value++
-    despachador.area.automatico.put(data)
-      .then(() => despachador.areas.get())
-      .finally(() => loading.value--)
+  get() { return area.value?.automatico ?? false },
+  async set(val) {
+    if (!area.value?.id) return
+    actualizando.value = true
+    try {
+      await actualizarArea({ id: area.value.id, data: { automatico: val } })
+    } finally {
+      actualizando.value = false
+    }
   }
 })
-const log = computed(() => despachador.area.automatico.data)
+const despachador = computed(() => ({
+  area: {
+    automatico: {
+      data: logQuery.log.value,
+      loaded: logQuery.status.value === 'success',
+      loading: logQuery.isLoading.value || logQuery.isPending.value,
+    }
+  }
+}))
+const log = computed(() => despachador.value.area.automatico.data)
 </script>
 
 <template>

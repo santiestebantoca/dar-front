@@ -1,10 +1,9 @@
 <script setup>
 const value = defineModel()
 
-import useStore from '@/stores/buzon-tp'
-import { computed, watch } from 'vue'
+import { computed, watch, inject } from 'vue'
 
-const store = useStore().reporte.options
+const store = inject('buzon-tp:reporte').options
 const options = computed(() => [
   { value: '', display_name: '---------' },
   ...(store.data.mantenimiento || [])

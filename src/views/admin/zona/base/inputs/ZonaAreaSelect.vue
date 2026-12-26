@@ -3,12 +3,12 @@ const value = defineModel('value')
 const error = defineModel('error')
 const props = defineProps(['disabled'])
 
-import useAdminStore from '@/stores/admin'
+import { useAreasAdministradasQuery, useAdminTerritorio } from '@/stores/admin'
 import { ref, computed, watch } from 'vue'
 
-const admin = useAdminStore()
+const { areas } = useAreasAdministradasQuery(useAdminTerritorio())
 const oneOption = ref(null)
-const options = computed(() => admin.env.areas.data)
+const options = computed(() => areas.value)
 
 watch(value, v => error.value = null)
 //

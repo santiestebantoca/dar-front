@@ -3,12 +3,12 @@ const props = defineProps({ grid: Boolean, newItem: Function, linkItem: Function
 
 import ZonasFilter from './filter/ZonasFilter.vue'
 import ZonasGrid from './ZonasGrid.vue'
-import useStore from '@/stores/admin-zonas'
-import { onUnmounted } from 'vue'
+import { useAdminZonasLista } from '@/stores/admin-zonas'
+import { onUnmounted, provide } from 'vue'
 
-const store = useStore().zonas
-store.get()
-onUnmounted(store.$reset)
+const lista = useAdminZonasLista()
+provide('admin-zonas:lista', lista)
+onUnmounted(() => lista.reset())
 </script>
 
 <template>

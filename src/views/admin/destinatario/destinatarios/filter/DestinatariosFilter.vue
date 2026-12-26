@@ -9,11 +9,10 @@ import TerritorioSelect from './TerritorioSelect.vue'
 import AreaSelect from './AreaSelect.vue'
 import GrupoSelect from './GrupoSelect.vue'
 import SmsgrupoSelect from './SmsgrupoSelect.vue'
-import useAdminStore from '@/stores/admin'
-import { ref, computed, watch } from 'vue'
+import { provideAdminTerritorio } from '@/stores/admin'
+import { ref, computed, watch, inject } from 'vue'
 
-const admin = useAdminStore()
-const store = admin.destinatarios.destinatarios
+const lista = inject('admin-destinatarios:lista')
 const dropdown = ref(null)
 const formDefault = {
   nombre: null,
@@ -33,32 +32,36 @@ const monitor = ref(null)
 //
 const submit = () => {
   const validEntries = Object.entries(form.value).filter(([k, v]) => v)
-  store.query = Object.fromEntries(validEntries)
+  lista.aplicar(Object.fromEntries(validEntries))
   dropdown.value = false
   //
+  const query = lista.filtro.value
   let text = []
-  if (store.query.nombre) text.push(store.query.nombre)
-  if (store.query.clave) text.push('clave:' + store.query.clave)
-  if (store.query.pin) text.push('pin:' + store.query.pin)
-  if (store.query.telefono) text.push('tel:' + store.query.telefono)
-  if (store.query.no_area) text.push('-area')
-  else if (store.query.area) text.push('area:' + label.value.area)
-  else if (store.query.territorio) text.push('terr:' + label.value.territorio)
-  if (store.query.grupo) text.push('grupo:' + label.value.grupo)
-  if (store.query.smsgrupo) text.push('smsgr:' + label.value.smsgrupo)
-  if (store.query.no_activo) text.push('-activo')
+  if (query.nombre) text.push(query.nombre)
+  if (query.clave) text.push('clave:' + query.clave)
+  if (query.pin) text.push('pin:' + query.pin)
+  if (query.telefono) text.push('tel:' + query.telefono)
+  if (query.no_area) text.push('-area')
+  else if (query.area) text.push('area:' + label.value.area)
+  else if (query.territorio) text.push('terr:' + label.value.territorio)
+  if (query.grupo) text.push('grupo:' + label.value.grupo)
+  if (query.smsgrupo) text.push('smsgr:' + label.value.smsgrupo)
+  if (query.no_activo) text.push('-activo')
   monitor.value = text.join(' ')
 }
 const reset = () => {
   form.value = { ...formDefault }
   submit()
 }
-const filtered = computed(() => store.isFiltered)
-const direct = computed(() => !filtered.value || ((filtered.value === 1) && store.query[DIRECTFIELD]))
+const filtered = computed(() => lista.isFiltered.value)
+const direct = computed(() => {
+  const query = lista.filtro.value
+  return !filtered.value || ((Object.keys(query).length === 1) && query[DIRECTFIELD])
+})
+provideAdminTerritorio(computed(() => form.value.territorio))
 //
 // special relationships between fields (values and behaviors)
-watch(() => form.value.territorio, v => {
-  admin.env.areas.territorio = v
+watch(() => form.value.territorio, () => {
   form.value.area = undefined
 })
 watch(() => form.value.no_area, () => form.value.territorio = form.value.area = undefined)

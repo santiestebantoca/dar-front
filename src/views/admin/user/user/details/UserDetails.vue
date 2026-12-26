@@ -2,11 +2,10 @@
 const props = defineProps({ back: Function })
 
 import Actions from './DetailsActions.vue'
-import useStore from '@/stores/admin-users'
-import { computed } from 'vue'
+import { computed, inject } from 'vue'
 
-const store = useStore().user
-const data = computed(() => store.data)
+const detalle = inject('admin-users:detalle')
+const data = computed(() => detalle.usuario.value ?? {})
 const data_ = computed(() => [
   ...data.value.registration_key
     ? [{
@@ -19,8 +18,8 @@ const data_ = computed(() => [
   { label: 'Usuario', value: data.value.username },
   { label: 'Email', value: data.value.email }
 ])
-const areas = computed(() => data.value.areas)
-const grupos = computed(() => data.value.grupos)
+const areas = computed(() => data.value.areas ?? [])
+const grupos = computed(() => data.value.grupos ?? [])
 </script>
 
 <template>

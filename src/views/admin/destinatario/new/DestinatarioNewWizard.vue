@@ -1,29 +1,36 @@
-<!-- 
+<!--
  if wizard is NOT terminated, the created record in deleted on unmount
  -->
 <script setup>
 const props = defineProps({ back: Function })
 
-import useSnackbarStore from '@/stores/snackbar'
-import useStore from '@/stores/admin-destinatarios'
+import { useNotificaciones } from '@/composables/useNotificaciones'
+import { useAdminDestinatarioQuery, useAdminDestinatarioDelete } from '@/stores/admin-destinatarios'
 import DestinatarioNewForm from './DestinatarioNewForm.vue'
 import DestinatarioAreasFrom from '../destinatario/areas/DestinatarioAreasForm.vue'
 import DestinatarioSmsgruposForm from '../destinatario/smsgrupos/DestinatarioSmsgruposForm.vue'
 import DestinatarioGruposForm from '../destinatario/grupos/DestinatarioGruposForm.vue'
-import { ref, watch, computed, onBeforeUnmount } from 'vue'
+import { ref, watch, computed, onBeforeUnmount, provide } from 'vue'
 
-const snackbar = useSnackbarStore()
-const store = useStore()
+const { exito } = useNotificaciones()
 const wizard = ref(1)
 const id = ref(null)
 const terminated = computed(() => wizard.value === 5)
-watch(id, v => store.destinatario.get(v).then(() => wizard.value++))
-watch(terminated, () => {
-  snackbar.add('Registro creado.')
-  store.destinatarios.get().then(() => props.back())
+const detalle = useAdminDestinatarioQuery(() => id.value)
+provide('admin-destinatarios:detalle', detalle)
+const { mutate: eliminar } = useAdminDestinatarioDelete()
+watch(id, async nuevo => {
+  if (!nuevo) return
+  await detalle.refetch()
+  wizard.value++
+})
+watch(terminated, value => {
+  if (!value) return
+  exito('Registro creado.')
+  props.back()
 })
 onBeforeUnmount(() => {
-  if (id.value && !terminated.value) store.destinatario.del(id.value)
+  if (id.value && !terminated.value) eliminar(id.value)
 })
 //
 // wizard nav

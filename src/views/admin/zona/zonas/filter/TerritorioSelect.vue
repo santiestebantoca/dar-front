@@ -3,12 +3,12 @@ const value = defineModel()
 const label = defineModel('label')
 const props = defineProps(['disabled'])
 
-import useAdminStore from '@/stores/admin'
+import { useTerritoriosAdministradosQuery } from '@/stores/admin'
 import { ref, computed, watch } from 'vue'
 
-const admin = useAdminStore()
+const { territorios } = useTerritoriosAdministradosQuery()
 const oneOption = ref(null)
-const options = computed(() => admin.env.territorios.data)
+const options = computed(() => territorios.value)
 
 watch(value, v => label.value = options.value.find(d => d.id === v)?.nombre)
 //

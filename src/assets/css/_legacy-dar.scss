@@ -1,0 +1,51 @@
+/* Reglas propias de DAR conservadas durante la convivencia con la base admred */
+
+.btn-close {
+  background-size: .9rem;
+}
+
+.dropdown-toggle::after {
+  position: relative;
+  top: 1px;
+}
+
+/* Bootstrap */
+
+.dropdown-item {
+  height: 32px;
+  display: flex;
+  align-items: center;
+}
+
+.dropdown-item.router-link-active {
+  font-weight: 600;
+}
+
+.dropdown-menu,
+.modal-content {
+  border: none;
+}
+
+.tooltip {
+  font-weight: 600;
+}
+
+[readonly] {
+  cursor: default;
+}
+
+@import '../data-box.css';
+
+/* Google */
+body {
+  --gg-light-1: #f8fafd;
+  --gg-light-2: #e9eef6;
+}
+
+.bg-light-1 {
+  background-color: var(--gg-light-1);
+}
+
+.bg-light-2 {
+  background-color: var(--gg-light-2);
+}

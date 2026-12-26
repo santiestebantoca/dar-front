@@ -1,9 +1,9 @@
 <script setup>
 const dialog = defineModel()
 
-import useStore from '@/stores/buzon-tp'
+import { inject } from 'vue'
 
-const store = useStore().reportes
+const store = inject('buzon-tp')
 const submit = () => {
   store.filter.apply()
   dialog.value = false

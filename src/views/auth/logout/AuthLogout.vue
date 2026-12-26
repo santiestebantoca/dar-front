@@ -4,7 +4,7 @@
       <p>Sesión terminada por el usuario.</p>
       <br>
       <div class="text-end">
-        <bs-btn :to="{ name: 'auth-login' }" label="Iniciar sesión" color="primary" />
+        <BButton :to="{ name: 'auth-login' }" variant="primary">Iniciar sesión</BButton>
       </div>
     </div>
   </div>

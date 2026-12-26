@@ -2,14 +2,7 @@
 const dialog = defineModel()
 const selection = defineModel('selection')
 
-import GrupoSelectMultiple from './GrupoSelectMultiple.vue'
 import DestinatarioList from './DestinatarioList.vue'
-import useDestinatarios from '@/stores/despachador-destinatarios'
-import { ref, watch } from 'vue'
-
-const destinatarios = useDestinatarios()
-const grupos = ref([])
-watch(grupos, val => destinatarios.grupos = val, { immediate: true })
 </script>
 
 <template>

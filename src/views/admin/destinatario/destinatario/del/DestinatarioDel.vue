@@ -1,29 +1,21 @@
 <script setup>
 const props = defineProps({ back: Function, cancel: Function })
 
-import useSnackbarStore from '@/stores/snackbar'
-import useHandleSubmit from '@/use/useHandleSubmit.js'
-import useStore from '@/stores/admin-destinatarios'
+import { useNotificaciones } from '@/composables/useNotificaciones'
+import { useAdminDestinatarioDelete } from '@/stores/admin-destinatarios'
 import { ref, computed, inject } from 'vue'
 
-const loading = inject('app:loading')
-const process = useHandleSubmit()
-const snackbar = useSnackbarStore()
+const detalle = inject('admin-destinatarios:detalle')
+const { mutateAsync: eliminar } = useAdminDestinatarioDelete()
+const { exito } = useNotificaciones()
 const model = ref(true)
 const deleted = ref(false)
-const store = useStore()
-const destinatario = computed(() => store.destinatario.data)
-const submit = () => {
-  loading.value++
-  store.destinatario.del(destinatario.value.id)
-    .then(res => process.DELETE(res.data,
-      () => store.destinatarios.get().then(() => {
-        snackbar.add('Registro eliminado.')
-        deleted.value = true
-        model.value = false
-        loading.value--
-      }),
-      () => { }))
+const destinatario = computed(() => detalle.destinatario.value ?? {})
+const submit = async () => {
+  await eliminar(destinatario.value.id)
+  exito('Registro eliminado.')
+  deleted.value = true
+  model.value = false
 }
 const backIf = () => {
   if (deleted.value) props.back()

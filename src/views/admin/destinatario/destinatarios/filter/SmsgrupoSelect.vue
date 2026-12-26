@@ -3,11 +3,11 @@ const value = defineModel()
 const label = defineModel('label')
 const props = defineProps(['disabled'])
 
-import useAdminStore from '@/stores/admin'
+import { useAdminSmsgruposQuery } from '@/stores/admin'
 import { computed, watch } from 'vue'
 
-const admin = useAdminStore()
-const options = computed(() => admin.env.smsgrupos.data)
+const { smsgrupos } = useAdminSmsgruposQuery()
+const options = computed(() => smsgrupos.value)
 
 watch(value, v => label.value = options.value.find(d => d.id === v)?.nombre)
 </script>

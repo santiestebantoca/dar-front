@@ -1,18 +1,16 @@
 <script setup>
-import useAuthStore from '@/stores/auth'
-import useStore from '@/stores/buzon'
+import { useAuthQuery } from '@/stores/auth'
+import { useBuzonPendingQuery } from '@/stores/buzon'
 import Overview from '@/views/base/Overview.vue'
 import ActionsTree from './HomeTree.vue'
 import Asignaciones from './Asignaciones.vue'
 import { ref, computed, inject } from 'vue'
 
-const loading = inject('app:loading')
 const mobile = inject('app:mobile')
-const auth = useAuthStore()
-const pending = useStore().pending
-const pendientes = computed(() => pending.data)
-loading.value++
-pending.get().then(() => loading.value--)
+const { authUser } = useAuthQuery()
+const auth = computed(() => ({ authUser: authUser.value || {} }))
+const pending = useBuzonPendingQuery()
+const pendientes = pending.pendientes
 const modal = ref({ asignaciones: null })
 const items = computed(() => [
   {

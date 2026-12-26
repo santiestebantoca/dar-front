@@ -1,11 +1,10 @@
 <script setup>
-import useStore from '@/stores/admin-users'
 import { ref, computed, inject } from 'vue'
 
 const mobile = inject('app:mobile')
-const store = useStore()
+const lista = inject('admin-users:lista')
 const selected = ref(null)
-const data = computed(() => store.users.data)
+const data = computed(() => lista.usuarios.value)
 const rows = computed(() => (
   data.value?.map(r => ({
     id: r.id,
@@ -24,20 +23,14 @@ const select = id => {
   emit('rowClick', id)
 }
 // Pagination
-const pagination = computed(() => store.users.page.text)
+const pagination = computed(() => lista.text.value)
 const btnDown = computed(() => ({
-  action: () => {
-    store.users.page.prev()
-    store.users.get()
-  },
-  disable: store.users.page.prevDisabled
+  action: () => lista.prev(),
+  disable: lista.prevDisabled.value
 }))
 const btnUp = computed(() => ({
-  action: () => {
-    store.users.page.next()
-    store.users.get()
-  },
-  disable: store.users.page.nextDisabled
+  action: () => lista.next(),
+  disable: lista.nextDisabled.value
 }))
 </script>
 

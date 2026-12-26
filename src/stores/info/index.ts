@@ -1,0 +1,1 @@
+export { useInfoQuery } from './useInfoQuery'

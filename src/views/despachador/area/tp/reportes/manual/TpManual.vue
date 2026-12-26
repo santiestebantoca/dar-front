@@ -6,17 +6,18 @@ import FooterUpdateBtn from '@/views/despachador/area/base/FooterUpdateBtn.vue'
 import ReporteCard from './ReporteCard.vue'
 import Statusinfo from '@/views/despachador/base/Statusinfo.vue'
 import DestinatariosDialog from '@/views/despachador/area/base/DestinatariosDialog.vue'
-import useSnackbar from '@/stores/snackbar'
-import useReportes from '@/stores/despachador-tp-reportes'
+import { useNotificaciones } from '@/composables/useNotificaciones'
+import { useTpManualLista, useTpDespachar } from '@/stores/tp'
 import { useTeleportTarget } from '@/use/useTeleportTarget'
 import { ref, watch, computed, onBeforeUnmount, inject } from 'vue'
 
 const area = inject('despachador:area')
 const mobile = inject('app:mobile')
-const loading = inject('app:loading')
 const target = useTeleportTarget('#despachador-status')
-const snackbar = useSnackbar()
-const reportes = useReportes()
+const { exito, error } = useNotificaciones()
+const reportes = useTpManualLista(() => area.value?.id)
+const { mutateAsync: despacharReportes } = useTpDespachar()
+const ready = computed(() => reportes.status.loaded)
 const search = ref(null)
 const selection = ref({
   reportes: [],
@@ -50,39 +51,21 @@ const orderFields = ref([
   'soporte'
 ])
 const defaultOrderObj = { field: 'id', direction: 'asc' }
-const ready = ref(false)
 let searchTimer = null
 const actualizar = () => {
-  loading.value++
-  reportes.get(area.value.id)
-    .then(() => ready.value = true)
-    .finally(() => loading.value--)
+  reportes.get()
 }
-reportes.orderObj = defaultOrderObj
-reportes.search = null // to clear previous searches
-reportes.page.first()
-actualizar()
 watch(() => reportes.showAll, () => {
   selection.value.reportes = []
-  if (!ready.value) return
-  reportes.page.first()
-  actualizar()
 })
 watch(destinatariosDialog, to => !to && (selection.value.destinatarios = []))
 watch(search, to => {
-  reportes.search = to
-  selection.value.reportes = [] // That is the normal behavior of google
+  selection.value.reportes = []
   if (!ready.value) return
   clearTimeout(searchTimer)
   searchTimer = setTimeout(() => {
-    reportes.page.first()
-    actualizar()
+    reportes.search = to
   }, 300)
-})
-watch(() => reportes.orderObj, () => {
-  if (!ready.value) return
-  reportes.page.first()
-  actualizar()
 })
 function order(field) {
   let obj
@@ -101,44 +84,33 @@ const prevPage = () => {
   if (reportes.page.prevDisabled) return
   reportes.page.prev()
   selection.value.reportes = []
-  actualizar()
 }
 const nextPage = () => {
   if (reportes.page.nextDisabled) return
   reportes.page.next()
   selection.value.reportes = []
-  actualizar()
 }
-function despachar() {
+async function despachar() {
   const data = []
   selection.value.reportes.forEach(averia_id => {
     selection.value.destinatarios.forEach(({ telefono, nombre }) => {
       data.push({ averia_id, telefono, nombre })
     })
   })
-  loading.value++
-  Promise.all(data.map(d => reportes.despachos.post(d)))
-    .then(res => {
-      if (res.some(v => v === '1')) actualizar()
-      if (res.every(v => v === '1')) {
-        selection.value.reportes = selection.value.destinatarios = []
-        destinatariosDialog.value = false
-        notifyOk()
-      } else notifyFails()
-    })
-    .catch(notifyFails)
-    .finally(() => loading.value--)
+  try {
+    const res = await despacharReportes(data)
+    const results = Array.isArray(res) ? res : [res]
+    if (results.every(v => v === '1')) {
+      selection.value.reportes = selection.value.destinatarios = []
+      destinatariosDialog.value = false
+      notifyOk()
+    } else notifyFails()
+  } catch {
+    notifyFails()
+  }
 }
-const notifyOk = () => snackbar.add({
-  text: 'Despachos completados.',
-  color: 'success',
-  icon: 'lucide-circle-check'
-})
-const notifyFails = () => snackbar.add({
-  text: 'Algunos despachos no se completaron.',
-  color: 'danger',
-  icon: 'lucide-triangle-alert'
-})
+const notifyOk = () => exito('Despachos completados.')
+const notifyFails = () => error('Algunos despachos no se completaron.')
 const label = computed(() => reportes.orderObj.field + ' (' + reportes.orderObj.direction + ')')
 const despacharBtn = computed(() => ({
   size: '32px',

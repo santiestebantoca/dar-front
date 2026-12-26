@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-19
+goal: Devolver respuestas JSON consistentes con objetos con nombre, meta de
+  paginacion y errores 422, preservando api.py y las integraciones externas

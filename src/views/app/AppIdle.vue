@@ -1,6 +1,20 @@
-<script setup>
+<script setup lang="ts">
 class IdleTimer {
-  constructor(timeout, warning) {
+  TIMEOUT: number
+  LISTENERS: number
+  WARNING: number
+  heartBeat: () => boolean
+  onTimeout: () => void
+  events: string[]
+  listenersTimer: ReturnType<typeof setTimeout> | null
+  warningTimer: ReturnType<typeof setTimeout> | null
+  timeoutTimer: ReturnType<typeof setTimeout> | null
+  bindedThrottler: () => void
+  isStarted: boolean
+  isListening: boolean
+  status: 'repose' | 'warning' | 'timeout' | 'listening' | null
+
+  constructor(timeout: number, warning: number) {
     this.TIMEOUT = timeout * 60 * 1000
     this.LISTENERS = (timeout / 3) * 60 * 1000
     this.WARNING = timeout * warning * 60 * 1000
@@ -17,7 +31,7 @@ class IdleTimer {
 
     this.isStarted = false
     this.isListening = false
-    this.status = null // {null, repose, listening, warning, timeout}
+    this.status = null
   }
 
   setTimers() {
@@ -29,9 +43,9 @@ class IdleTimer {
   }
 
   clearTimers() {
-    clearTimeout(this.listenersTimer)
-    clearTimeout(this.warningTimer)
-    clearTimeout(this.timeoutTimer)
+    if (this.listenersTimer) clearTimeout(this.listenersTimer)
+    if (this.warningTimer) clearTimeout(this.warningTimer)
+    if (this.timeoutTimer) clearTimeout(this.timeoutTimer)
     this.isStarted = false
   }
 
@@ -67,12 +81,12 @@ class IdleTimer {
   }
 
   start() {
-    !this.isStarted && this.setTimers()
+    if (!this.isStarted) this.setTimers()
   }
 
   stop() {
-    this.isListening && this.removeListeners()
-    this.isStarted && this.clearTimers()
+    if (this.isListening) this.removeListeners()
+    if (this.isStarted) this.clearTimers()
     this.status = null
   }
 
@@ -84,49 +98,34 @@ class IdleTimer {
   }
 }
 
-const props = defineProps({
-  timeout: Number,
-  warning: Number
-})
+const props = defineProps<{
+  timeout: number
+  warning: number
+}>()
 
-import useHttpStore from '@/stores/http'
-import useAuthStore from '@/stores/auth'
-import { ref, computed, watch, onBeforeUnmount } from 'vue'
+import { lastServerAccess } from '@/api/client'
+import { useAuthQuery } from '@/stores/auth'
+import { ref, computed, watch, onBeforeUnmount, watchEffect } from 'vue'
 
-const http = useHttpStore()
-const auth = useAuthStore()
-const emit = defineEmits(['expired'])
+const { authUser, refetch: refetchUser } = useAuthQuery()
 const idleTimer = ref(new IdleTimer(props.timeout, props.warning))
-idleTimer.value.heartBeat = () => auth.getAuthUser()
-idleTimer.value.onTimeout = () => emit('expired')
 const warning = computed(() => idleTimer.value.status === 'warning')
-watch(() => auth.auth, auth => {
-  if (auth) idleTimer.value.start()
+const emit = defineEmits<{ expired: [] }>()
+
+watchEffect(() => {
+  if (authUser.value) idleTimer.value.start()
   else idleTimer.value.stop()
-}, { immediate: true })
-watch(() => http.lastServerAccess, () => idleTimer.value.reset())
+})
+watch(lastServerAccess, () => idleTimer.value.reset())
 onBeforeUnmount(() => idleTimer.value.stop())
+
+idleTimer.value.heartBeat = () => {
+  void refetchUser()
+  return true
+}
+idleTimer.value.onTimeout = () => emit('expired')
 </script>
 
 <template>
-  <Teleport to="body">
-    <Transition>
-      <div class="modal-backdrop fade show" v-if="warning"></div>
-    </Transition>
-  </Teleport>
+  <BOverlay :show="warning" no-wrap no-spinner variant="secondary" z-index="1040" />
 </template>
-
-<style scoped>
-.v-enter-active {
-  transition: opacity 0.3s;
-}
-
-.v-leave-active {
-  transition: opacity 0.1s;
-}
-
-.v-enter-from,
-.v-leave-to {
-  opacity: 0;
-}
-</style>

@@ -2,16 +2,15 @@
 <script setup>
 const id = defineModel()
 
-import useHandleSubmit from '@/use/useHandleSubmit.js'
 import FirstNameInput from '../base/inputs/UserFirstNameInput.vue'
 import LastNameInput from '../base/inputs/UserLastNameInput.vue'
 import UsernameInput from '../base/inputs/UserUsernameInput.vue'
 import EmailInput from '../base/inputs/UserEmailInput.vue'
-import useStore from '@/stores/admin-users'
+import { useAdminUsuarioCreate } from '@/stores/admin-users'
+import { mapearErroresValidacion } from '@/lib/validacion'
 import { ref } from 'vue'
 
-const process = useHandleSubmit()
-const store = useStore().user
+const { mutateAsync: crear } = useAdminUsuarioCreate()
 const sending = ref(false)
 const result = ref({ errors: {} })
 const form = ref({
@@ -29,14 +28,17 @@ const validate = () => {
   result.value = { errors }
   return !Object.keys(errors).length
 }
-const submit = () => {
+const submit = async () => {
   if (!validate()) return
   sending.value = true
-  store.post(form.value)
-    .then(res => process.POST(res.data,
-      id_ => id.value = id_,
-      errors => result.value.errors = errors))
-    .finally(() => sending.value = false)
+  try {
+    const res = await crear(form.value)
+    id.value = res.id
+  } catch (err) {
+    result.value.errors = mapearErroresValidacion(err)
+  } finally {
+    sending.value = false
+  }
 }
 </script>
 

@@ -1,19 +1,16 @@
 <script setup>
 const props = defineProps({ back: Function })
 
-import useDestinatarios from '@/stores/despachador-destinatarios'
-import useSMS from '@/stores/despachador-sms'
-import useSnackbar from '@/stores/snackbar'
+import { useDespachadorDestinatarios, useDespachadorSms, useDespachadorUi } from '@/stores/despachador'
 import GrupoSelectMultiple from '../base/GrupoSelectMultiple.vue'
 // import { useTeleportTarget } from '@/use/useTeleportTarget'
 import { ref, watch, computed, inject } from 'vue'
 
 const mobile = inject('app:mobile')
-const loading = inject('app:loading')
-// const target = useTeleportTarget('#app-footer-content')
-const destinatarios = useDestinatarios()
-const snackbar = useSnackbar()
-const sms = useSMS()
+const area = inject('despachador:area')
+const ui = useDespachadorUi()
+const { data: destinatarios } = useDespachadorDestinatarios(() => area.value?.id)
+const { mutateAsync: enviarSms } = useDespachadorSms()
 const dialog = ref(true) // model for main dialog
 const gruposShow = ref(null)
 const para = ref(null) // model for `destinatarios` dialog in mobile env
@@ -27,7 +24,7 @@ const form = ref({
 const search = ref(null)
 // watch(search, () => value.value = []) // That is the normal behavior of google
 const _items = computed(() =>
-  destinatarios.data.map(d => ({
+  destinatarios.value.map(d => ({
     ...d,
     value: { telefono: d.telefono, nombre: d.nombre, id: d.id },
     cls: {
@@ -45,8 +42,10 @@ const items = computed(() => {
   } else return _items.value
 })
 //
-const grupos = ref([])
-watch(grupos, val => destinatarios.grupos = val, { immediate: true })
+const grupos = computed({
+  get: () => ui.grupos,
+  set: val => { ui.grupos = val },
+})
 //
 const selDest = val => {
   if (form.value.destinatarios.has(val)) form.value.destinatarios.delete(val)
@@ -54,33 +53,16 @@ const selDest = val => {
 }
 //
 // send message
-const send = () => {
+const send = async () => {
   const data = []
   form.value.destinatarios.forEach(({ telefono }) => data.push({ telefono, message: form.value.message }))
-  loading.value++
-  Promise.all(data.map(d => sms.post(d)))
-    .then(res => {
-      loading.value--
-      // if (res.every(v => v === '1')) {
-      dialog.value = false
-      //   notifyOk()
-      // } else notifyFails()
-    })
-    .catch(() => {
-      loading.value--
-      // notifyFails()
-    })
+  try {
+    await enviarSms(data)
+    dialog.value = false
+  } catch {
+    // El error lo notifica el interceptor global.
+  }
 }
-const notifyOk = () => snackbar.add({
-  text: 'Mensajes entregados.',
-  color: 'success',
-  icon: 'lucide-circle-check'
-})
-const notifyFails = () => snackbar.add({
-  text: 'Algunos mensajes no se entregaron.',
-  color: 'danger',
-  icon: 'lucide-triangle-alert'
-})
 watch(dialog, () => {
   form.value.destinatarios.clear()
   form.value.message = null

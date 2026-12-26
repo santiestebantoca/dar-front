@@ -56,8 +56,8 @@ El envío SHALL permanecer deshabilitado mientras no haya al menos un destinatar
 - **THEN** la acción de envío está deshabilitada y no se envía ninguna petición
 
 #### Scenario: Filtro de grupos persistente
-- **WHEN** el usuario filtra por grupos en SMS y luego vuelve a la vista del área
-- **THEN** el filtro de grupos de destinatarios del store conserva el valor seleccionado
+- **WHEN** el usuario filtra por grupos en SMS y luego vuelve a la vista del Área
+- **THEN** el filtro de grupos de destinatarios compartido por las vistas del despachador conserva el valor seleccionado
 
 ### Requirement: Contrato del backend de envío de SMS
 `POST /despachador/sms` SHALL aceptar `{ telefono, message }`, reenviar a `api_sms.enviar` con `number`, `text` y remitente fijo `DAR-INFORMA`, y devolver como JSON el texto de respuesta de la API (filas afectadas). El endpoint SHALL NOT exigir decorador de sesión y un fallo de la API externa SHALL propagarse como error HTTP.

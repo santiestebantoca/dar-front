@@ -1,12 +1,11 @@
 <script setup>
 const value = defineModel()
 
-import useDespachador from '@/stores/despachador'
-import { computed, inject } from 'vue'
+import { useDespachadorGruposQuery } from '@/stores/despachador'
+import { inject } from 'vue'
 
 const mobile = inject('app:mobile')
-const despachador = useDespachador()
-const grupos = computed(() => despachador.grupos.data)
+const { grupos } = useDespachadorGruposQuery()
 </script>
 
 <template>

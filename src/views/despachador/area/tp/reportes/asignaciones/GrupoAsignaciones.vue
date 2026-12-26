@@ -1,22 +1,19 @@
 <script setup>
 const props = defineProps({ zona: Object, asignaciones: Array })
 
-import useSnackbar from '@/stores/snackbar'
-import useDestinatario from '@/stores/despachador-destinatario'
-import useTP_Asignacion from '@/stores/despachador-tp-asignacion'
-import useTP_Asignaciones from '@/stores/despachador-tp-asignaciones'
+import { useNotificaciones } from '@/composables/useNotificaciones'
+import { useTpAsignacionCreate } from '@/stores/tp'
+import { useDespachadorUi } from '@/stores/despachador'
 import AsignacionDestinatario from '@/views/despachador/area/base/AsignacionDestinatario.vue'
 import { ref, computed, inject } from 'vue'
 
-const loading = inject('app:loading')
 const mobile = inject('app:mobile')
-const snackbar = useSnackbar()
-const destinatario = useDestinatario()
-const asignacion = useTP_Asignacion()
-const asignacionesStore = useTP_Asignaciones()
+const { exito, error } = useNotificaciones()
+const ui = useDespachadorUi()
+const { mutateAsync: crearAsignacion } = useTpAsignacionCreate()
 const show = ref(null)
 const dragCounter = ref(0)
-const dragstart = computed(() => destinatario.dragstart)
+const dragstart = computed(() => ui.dragstart)
 const cls = computed(() => ({
   'show': show.value,
   'drag-hover': dragCounter.value,
@@ -30,23 +27,15 @@ const drop = async ({ dataTransfer }) => {
   const data = JSON.parse(dataTransfer.getData('application/json')) || []
   data.forEach(d => {
     if (props.asignaciones.some(a => a.destinatario_id === d.id)) {
-      snackbar.add({
-        text: d.nombre + ' ya estaba asignado en ' + destino,
-        color: 'danger',
-        icon: 'lucide-triangle-alert'
-      })
+      error(d.nombre + ' ya estaba asignado en ' + destino)
     } else paramsList.push([d.nombre, { ...params, destinatario_id: d.id }])
   })
   if (paramsList.length) {
-    const notify = nombre => snackbar.add({
-      text: nombre + ' se asignó en ' + destino,
-      color: 'success',
-      icon: 'lucide-circle-check'
-    })
-    loading.value++
-    await Promise.all(paramsList.map(([n, d]) => asignacion.post(d).then(() => notify(n))))
-    await asignacionesStore.get()
-    loading.value--
+    const notify = nombre => exito(nombre + ' se asignó en ' + destino)
+    for (const [nombre, params] of paramsList) {
+      await crearAsignacion(params)
+      notify(nombre)
+    }
   }
 }
 </script>

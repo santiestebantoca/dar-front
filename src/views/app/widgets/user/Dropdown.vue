@@ -1,16 +1,20 @@
-<script setup>
-import useAuthStore from '@/stores/auth'
+<script setup lang="ts">
+import { useAuthQuery } from '@/stores/auth'
+import UIcon from '@/components/commons/unplugin-icons/UIcon.vue'
 import { computed } from 'vue'
 
-const authUser = computed(() => useAuthStore().authUser)
+const { authUser } = useAuthQuery()
 const actions = computed(() => {
+  const user = authUser.value
+  const puede = Boolean(user && 'can_impersonate' in user && user.can_impersonate)
+  const impersonando = Boolean(user && 'is_impersonating' in user && user.is_impersonating)
   return [
     {
       title: 'Cerrar sesión',
       path: { name: 'auth-logout' },
       icon: 'lucide-log-out'
     },
-    ...authUser.value?.can_impersonate || authUser.value?.is_impersonating
+    ...puede || impersonando
       ? [{
         title: 'Personificar',
         path: { name: 'auth-impersonate' },
@@ -19,35 +23,40 @@ const actions = computed(() => {
       : []
   ]
 })
-const impersonatingAlert = computed(() => authUser.value.is_impersonating)
+const impersonatingAlert = computed(() => Boolean(
+  authUser.value && 'is_impersonating' in authUser.value && authUser.value.is_impersonating
+))
+const username = computed(() => {
+  const user = authUser.value
+  return user && 'username' in user ? user.username : ''
+})
+const tippy = computed(() => ({
+  content: `<div class="fw-bold text-start">Cuenta</div><div class="text-truncate text-start text-light">${authUser.value?.name ?? ''}</div>`,
+  allowHTML: true
+}))
 </script>
 
 <template>
-  <bs-dropdown v-if="authUser">
-    <bs-dropdown-toggle>
-      <bs-btn-icon flat size="32px">
-        <img src="@/assets/images/user.png" width="22" height="22">
-        <bs-tooltip offset="0,10">
-          <div class="fw-bold text-start">Cuenta</div>
-          <div class="text-truncate text-start text-light" v-text="authUser.name" />
-        </bs-tooltip>
-      </bs-btn-icon>
-    </bs-dropdown-toggle>
-    <bs-dropdown-menu end class="shadow fill-max-340">
-      <p v-if="impersonatingAlert" class="text-center text-danger fw-bold pe-3">
-        Personificado
-      </p>
-      <p class="m-3 mt-2">
-        <span class="h5 d-block fw-semibold" v-text="authUser.name" />
-        <span class="text-muted" v-text="authUser.username" />
-      </p>
-      <!-- <p class="m-3">@ <span v-text="authUser.area_nombre" /></p> -->
-      <div class="mx-2">
-        <bs-btn v-for="action in actions" :key="action.title" :to="action.path" :icon="action.icon" class="me-3"
-          color="primary" flat isize="1rem" :label="action.title" />
-      </div>
-    </bs-dropdown-menu>
-  </bs-dropdown>
+  <BDropdown v-if="authUser" variant="link" class="link-dark wh-34 p-0" no-caret strategy="fixed"
+    menu-class="shadow fill-max-340" v-tippy="tippy">
+    <template #button-content>
+      <img src="@/assets/images/user.png" width="22" height="22" alt="Cuenta">
+    </template>
+    <p v-if="impersonatingAlert" class="text-center text-danger fw-bold pe-3">
+      Personificado
+    </p>
+    <p class="m-3 mt-2">
+      <span class="h5 d-block fw-semibold" v-text="authUser.name" />
+      <span class="text-muted" v-text="username" />
+    </p>
+    <div class="mx-2">
+      <BButton v-for="action in actions" :key="action.title" :to="action.path" variant="link"
+        class="me-3 link-primary">
+        <UIcon :name="action.icon" class="me-1" />
+        {{ action.title }}
+      </BButton>
+    </div>
+  </BDropdown>
 </template>
 
 <style scoped>

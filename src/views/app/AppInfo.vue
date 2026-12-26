@@ -1,29 +1,25 @@
-<script setup>
-import useStore from '@/stores/info'
-import { ref, inject, watch } from 'vue'
+<script setup lang="ts">
+import { useInfoQuery } from '@/stores/info'
+import { watch, inject, type ComputedRef } from 'vue'
 
-const mobile = inject('app:mobile')
-const dialog = ref(true)
-const store = useStore()
-watch(dialog, val => val && store.get(), { immediate: true })
+const model = defineModel<boolean>()
+const props = withDefaults(defineProps<{ back?: () => void }>(), { back: () => {} })
+const mobile = inject<ComputedRef<boolean>>('app:mobile')
+const { items, refetch } = useInfoQuery()
+watch(model, val => { if (val) refetch() }, { immediate: true })
 </script>
 
 <template>
-  <bs-dialog v-model="dialog" @hidden="back" full>
-    <bs-dialog-header label="Información" />
-    <bs-dialog-body :class="{ mobile, large: !mobile }">
-      <div v-for="d in store.data">
+  <BModal v-model="model" title="Información" fullscreen no-footer @hidden="props.back()">
+    <div :class="{ mobile }">
+      <div v-for="(d, i) in items" :key="i">
         <div class="mb-li" v-html="d.html" />
       </div>
-    </bs-dialog-body>
-  </bs-dialog>
+    </div>
+  </BModal>
 </template>
 
 <style scoped>
-.mobile {}
-
-.large {}
-
 .mb-li :deep(li) {
   margin-top: .5rem;
 }

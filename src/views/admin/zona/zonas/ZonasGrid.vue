@@ -1,11 +1,10 @@
 <script setup>
-import useStore from '@/stores/admin-zonas'
 import { ref, computed, inject } from 'vue'
 
 const mobile = inject('app:mobile')
-const store = useStore()
+const lista = inject('admin-zonas:lista')
 const selected = ref(null)
-const data = computed(() => store.zonas.data)
+const data = computed(() => lista.zonas.value)
 const rows = computed(() => (
   data.value?.map((r) => ({
     id: r.id,
@@ -24,20 +23,14 @@ const select = id => {
   emit('rowClick', id)
 }
 // Pagination
-const pagination = computed(() => store.zonas.page.text)
+const pagination = computed(() => lista.text.value)
 const btnDown = computed(() => ({
-  action: () => {
-    store.zonas.page.prev()
-    store.zonas.get()
-  },
-  disable: store.zonas.page.prevDisabled
+  action: () => lista.prev(),
+  disable: lista.prevDisabled.value
 }))
 const btnUp = computed(() => ({
-  action: () => {
-    store.zonas.page.next()
-    store.zonas.get()
-  },
-  disable: store.zonas.page.nextDisabled
+  action: () => lista.next(),
+  disable: lista.nextDisabled.value
 }))
 //
 const info = ref(null)

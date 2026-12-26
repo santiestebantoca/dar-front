@@ -11,18 +11,19 @@ const props = defineProps({
   end: Boolean
 })
 
-import useAdminStore from '@/stores/admin'
+import { useAdminDestinatarioSmsgrupoAdd, useAdminDestinatarioSmsgrupoRemove } from '@/stores/admin-destinatarios'
 import SmsgruposCheck from '../../base/inputs/DestinatarioSmsgruposCheck.vue'
 import { ref, watch, inject } from 'vue'
 
-const loading = inject('app:loading')
-const admin = useAdminStore()
+const detalle = inject('admin-destinatarios:detalle')
+const { mutateAsync: agregarSmsgrupo } = useAdminDestinatarioSmsgrupoAdd()
+const { mutateAsync: quitarSmsgrupo } = useAdminDestinatarioSmsgrupoRemove()
 const form = ref({
   smsgrupos: []
 })
-watch(() => admin.destinatarios.destinatario.data, d => {
+watch(() => detalle.destinatario.value, d => {
   form.value = {
-    smsgrupos: d.smsgrupos?.map(e => e.id)
+    smsgrupos: d?.smsgrupos?.map(e => e.id) ?? []
   }
 }, { immediate: true })
 //
@@ -31,13 +32,10 @@ watch(() => form.value.smsgrupos, (to, from) => {
   if (from.length > to.length) update(from.find(d => !to.includes(d)), 'del')
 })
 const update = async (smsgrupo_id, action) => {
-  loading.value++
-  await admin.destinatarios.destinatario.smsgrupos[action]({
-    destinatario_id: props.id,
-    smsgrupo_id
-  })
-  await admin.destinatarios.destinatario.get(props.id)
-  loading.value--
+  const payload = { destinatario_id: props.id, smsgrupo_id }
+  if (action === 'post') await agregarSmsgrupo(payload)
+  else await quitarSmsgrupo(payload)
+  await detalle.refetch()
 }
 </script>
 

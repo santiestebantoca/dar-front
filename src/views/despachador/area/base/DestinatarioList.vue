@@ -3,22 +3,25 @@ const value = defineModel()
 const props = defineProps({ draggable: Boolean })
 
 import GrupoSelectMultiple from './GrupoSelectMultiple.vue'
-import useDestinatarios from '@/stores/despachador-destinatarios'
-import useDestinatario from '@/stores/despachador-destinatario'
+import { useDespachadorDestinatarios, useDespachadorUi } from '@/stores/despachador'
 import { useMouse } from '@vueuse/core'
 import { ref, computed, nextTick, watch, inject } from 'vue'
 
 const mobile = inject('app:mobile')
-const destinatarios = useDestinatarios()
-const destinatario = useDestinatario()
+const area = inject('despachador:area')
+const { data: destinatarios } = useDespachadorDestinatarios(() => area.value?.id)
+const ui = useDespachadorUi()
+const grupos = computed({
+  get: () => ui.grupos,
+  set: val => { ui.grupos = val },
+})
 const { x, y } = useMouse()
 const ghost = ref(null)
 const search = ref(null)
-const grupos = ref([]) // 'Grupo' selection
 const gruposShow = ref(null)
 watch(search, () => value.value = []) // That is the normal behavior of google
 const _items = computed(() =>
-  destinatarios.data.map(d => ({
+  destinatarios.value.map(d => ({
     ...d,
     value: { telefono: d.telefono, nombre: d.nombre, id: d.id },
     cls: {
@@ -26,11 +29,6 @@ const _items = computed(() =>
       'hover-light': props.draggable
     }
   })))
-watch(grupos, val => {
-  destinatarios.grupos = val // apply filter to destinatarios.data
-  // selection.value = [] // That is the normal behavior of google
-  // selectedAll.value = false // Seems to be redundant but it isn't
-}, { immediate: true })
 const items = computed(() => {
   let lc = (search.value || '').toLowerCase()
   const sArray = lc.replace(',', ' ').split(' ').filter(d => d)
@@ -47,11 +45,11 @@ const dragStart = async (ev, item_value) => {
   ghost.value = true
   ev.dataTransfer.setDragImage(document.createElement('span'), 0, 0)
   ev.dataTransfer.setData('application/json', JSON.stringify(value.value))
-  destinatario.dragstart = true
+  ui.dragstart = true
 }
 const dragEnd = () => {
   ghost.value = false
-  destinatario.dragstart = false
+  ui.dragstart = false
 }
 const attrs = ref({
   style: { cursor: props.draggable ? 'grab' : '' },

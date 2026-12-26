@@ -1,5 +1,6 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
-import useAuthStore from '@/stores/auth'
+import { until } from '@vueuse/core'
+import { useAuthQuery, useLogout } from '@/stores/auth'
 
 const routesAuth = [
   {
@@ -557,24 +558,31 @@ export const router = createRouter({
 })
 
 router.afterEach((to) => {
-  const auth = useAuthStore()
-  if (to.matched.some((record) => record.meta.logout)) auth.auth && auth.logout()
+  const { authUser } = useAuthQuery()
+  const { mutate: logout } = useLogout()
+  if (to.matched.some((record) => record.meta.logout) && authUser.value) logout()
 })
 
-router.beforeEach(async (to, from) => {
-  const auth = useAuthStore()
-  if (to.matched.some(record => record.meta.requiresAuth)) {
-    if (auth.auth === null) // browser navigation (initial state)
-      await auth.getAuthUser()
-    if (auth.auth) {
-      // check if login is the required one
-      if (to.matched.some(record => record.meta.buzon)) {
-        if (!auth.authUser.destinatario) return { name: 'auth-login' }
-      } else {
-        if (!auth.authUser.username) return { name: 'auth-login' }
-      }
+router.beforeEach(async (to) => {
+  if (!to.matched.some(record => record.meta.requiresAuth)) return
+
+  const { authUser, isPending } = useAuthQuery()
+  // Espera a que la carga inicial de sesión termine (navegación del navegador)
+  await until(isPending).toBe(false)
+
+  if (!authUser.value) {
+    return { name: 'auth-login', query: { next: to.fullPath } }
+  }
+
+  // Comprueba si el tipo de sesión es el requerido por la ruta
+  if (to.matched.some(record => record.meta.buzon)) {
+    if (!('destinatario' in authUser.value) || !authUser.value.destinatario) {
+      return { name: 'auth-login' }
     }
-    else return { name: 'auth-login', query: { next: to.fullPath } }
+  } else {
+    if (!('username' in authUser.value) || !authUser.value.username) {
+      return { name: 'auth-login' }
+    }
   }
 })
 

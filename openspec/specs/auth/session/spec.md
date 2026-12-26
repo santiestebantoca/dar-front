@@ -10,7 +10,7 @@ Define el acceso a la aplicación mediante login de usuario o de destinatario, l
 La pantalla `/auth/login` SHALL ofrecer un interruptor "Buzón del destinatario" persistido en `localStorage` bajo `dar_views_auth_login_type`; al activarlo usa los campos Teléfono y Pin, y al desactivarlo Usuario y Contraseña. Al cambiar el interruptor se limpian ambos campos. El envío SHALL validar que ambos campos tengan valor con el mensaje "Valor requerido" y enviar `POST /auth/login` con `{ username, password, destinatario }`.
 
 #### Scenario: Login de usuario válido
-- **WHEN** el usuario completa usuario y contraseña y pulsa "Iniciar sesión" con el interruptor desactivado
+- **WHEN** el usuario completa usuario y contraseña y pulsa "Iniciar Sesión" con el interruptor desactivado
 - **THEN** se envía `POST /auth/login` con `destinatario: false` y, si la respuesta es un usuario, se navega a `next` o a `/home`
 
 #### Scenario: Login de destinatario válido
@@ -18,23 +18,23 @@ La pantalla `/auth/login` SHALL ofrecer un interruptor "Buzón del destinatario"
 - **THEN** se navega a `next` (si no es `/index`) o a la ruta `buzon` según el interruptor activado (el campo `destinatario` de la respuesta solo decide la redirección a `/auth/unauthorized`)
 
 #### Scenario: Campos vacíos
-- **WHEN** se pulsa "Iniciar sesión" con alguno de los campos vacío
+- **WHEN** se pulsa "Iniciar Sesión" con alguno de los campos vacío
 - **THEN** se muestra "Valor requerido" en los campos vacíos y no se envía la petición
 
 #### Scenario: Credenciales inválidas
-- **WHEN** el servidor rechaza el login o el store no obtiene usuario
+- **WHEN** el servidor rechaza el login o la respuesta no contiene un usuario válido
 - **THEN** se muestra la notificación "Credenciales no válidas." y no se navega
 
 ### Requirement: Reglas de autenticación del backend
-`POST /auth/login` SHALL devolver la sesión o `null`. Para destinatario SHALL exigir teléfono y pin numéricos, pin coincidente y pertenencia al smsgrupo 1; en local SHALL omitir pin y smsgrupo. Para usuario SHALL exigir existencia en `auth_user`, `registration_key` vacío o nulo y LDAP fuera de local; en local SHALL omitir contraseña y `registration_key`. El backend SHALL NOT comprobar `activo` ni `clave` del destinatario.
+`POST /auth/login` SHALL devolver el objeto de sesión en HTTP 200 o, si las credenciales no son válidas, HTTP 401 con JSON `{ message: "Credenciales no válidas." }`. Para destinatario SHALL exigir teléfono y pin numéricos, pin coincidente y pertenencia al smsgrupo 1; en local SHALL omitir pin y smsgrupo. Para usuario SHALL exigir existencia en `auth_user`, `registration_key` vacío o nulo y LDAP fuera de local; en local SHALL omitir contraseña y `registration_key`. El backend SHALL NOT comprobar `activo` ni `clave` del destinatario. `GET /auth/login` SHALL devolver el objeto de sesión o `null` en HTTP 200 y `DELETE /auth/login` SHALL cerrar la sesión y devolver `null` en HTTP 200.
 
 #### Scenario: Destinatario fuera del grupo SMS crítico
 - **WHEN** un destinatario con pin correcto no pertenece al smsgrupo 1 e inicia sesión
-- **THEN** el backend no crea sesión, responde `null` y la pantalla muestra "Credenciales no válidas."
+- **THEN** el backend no crea sesión, responde HTTP 401 con `{ message: "Credenciales no válidas." }` y la pantalla muestra "Credenciales no válidas."
 
 #### Scenario: Usuario bloqueado
 - **WHEN** un usuario con `registration_key` no vacío intenta iniciar sesión fuera de una petición local
-- **THEN** el backend no inicia sesión y la pantalla muestra "Credenciales no válidas."
+- **THEN** el backend no inicia sesión, responde HTTP 401 con `{ message: "Credenciales no válidas." }` y la pantalla muestra "Credenciales no válidas."
 
 #### Scenario: Petición local
 - **WHEN** la petición proviene de `request.is_local`
@@ -97,11 +97,11 @@ La ruta `/auth/impersonate` SHALL mostrar los datos del usuario actual y, si `ca
 - **THEN** el buscador no se muestra y se indica "(no puede personificar)"
 
 ### Requirement: Consulta de usuarios y permiso de personificación
-`GET /auth/users` SHALL devolver hasta 10 filas de `usuario` cuando recibe `name` (filtro `contains`) y todas las filas cuando no lo recibe. `can_impersonate` SHALL ser verdadero solo para una sesión de usuario con membresía `administrador`. Si el usuario no puede personificar, `POST /auth/impersonate/:id` SHALL forzar el identificador `0`.
+`GET /auth/users` SHALL devolver `{ data: [{ id, name, username }], meta: { total } }` con hasta 10 filas de `usuario` cuando recibe `name` (filtro `contains`) y todas las filas cuando no lo recibe. `can_impersonate` SHALL ser verdadero solo para una sesión de usuario con membresía `administrador`. Si el usuario no puede personificar, `POST /auth/impersonate/:id` SHALL forzar el identificador `0`.
 
 #### Scenario: Búsqueda sin nombre
 - **WHEN** se consulta `GET /auth/users` sin parámetro `name`
-- **THEN** el backend devuelve todos los registros de la vista `usuario`
+- **THEN** el backend devuelve `{ data, meta }` con todos los registros de la vista `usuario` como objetos con nombre
 
 #### Scenario: Administrador territorial intenta personificar
 - **WHEN** un `administrador_territorial` sin membresía `administrador` abre la personificación

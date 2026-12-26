@@ -1,37 +1,21 @@
-<script setup>
-const model = defineModel()
+<script setup lang="ts">
+const model = defineModel<boolean>()
 </script>
 
 <template>
-  <bs-dialog v-model="model" fullSmDown>
-    <bs-dialog-header label="Contactos" />
-    <bs-dialog-body>
-      <div class="hstack gap-3 my-3">
-        <bs-btn-icon class="bg-info mb-auto mx-1">
-          <ILucideUser style="color:var(--bs-light); font-size: 1.7rem" />
-        </bs-btn-icon>
-        <div>
-          <h6 class="fw-semibold">Oney Rodríguez Crespo</h6>
-          <p class="text-muted mb-2">
-            +5352181307<br>
-            oney.rodriguez@etecsa.cu
-          </p>
-        </div>
+  <BModal v-model="model" title="Contactos" fullscreen="sm" no-footer>
+    <div class="hstack gap-3 my-3">
+      <div class="bg-info rounded-circle d-inline-flex align-items-center justify-content-center mb-auto mx-1"
+        style="width: 42px; height: 42px;">
+        <ILucideUser style="color:var(--bs-light); font-size: 1.7rem" />
       </div>
-      <!-- <div class="hstack gap-3 my-3">
-        <bs-btn-icon class="bg-info mb-auto mx-1">
-          <ILucideUser style="color:var(--bs-light); font-size: 1.7rem" />
-        </bs-btn-icon>
-        <div>
-          <h6 class="fw-semibold">Yosey Escalona Hernández</h6>
-          <p class="text-muted mb-2">
-            +5352889385<br>
-            yosey.escalona@etecsa.cu
-          </p>
-        </div>
-      </div> -->
-    </bs-dialog-body>
-  </bs-dialog>
+      <div>
+        <h6 class="fw-semibold">Oney Rodríguez Crespo</h6>
+        <p class="text-muted mb-2">
+          +5352181307<br>
+          oney.rodriguez@etecsa.cu
+        </p>
+      </div>
+    </div>
+  </BModal>
 </template>
-
-<style scoped></style>

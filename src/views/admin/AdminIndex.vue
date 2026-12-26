@@ -1,38 +1,31 @@
-<script setup>
+<script setup lang="ts">
+import AltLayout from '@/layouts/AltLayout.vue'
 import IndexDrawer from './IndexDrawer.vue'
-import useStoreAdmin from '@/stores/admin'
-import { ref, provide, inject } from 'vue'
+import { useAdminCatalogosQuery } from '@/stores/admin'
+import { ref, provide } from 'vue'
 
-const loading = inject('app:loading')
-const drawer = ref(null)
-const title = ref(null)
+const title = ref('')
 provide('page:title', title)
-//
-const env = useStoreAdmin().env
-loading.value++
-env.get().then(() => loading.value--)
+useAdminCatalogosQuery()
 </script>
 
 <template>
-  <app-layout view="lhh lpr fff" class="layout">
-    <app-header>
+  <AltLayout class="layout" drawer-breakpoint="xl" page-class="page">
+    <template #header-content>
       <div class="header">
-        <bs-btn-menu @click="drawer = true" class="d-xl-none" />
+        <BButton variant="link" class="link-dark d-xl-none wh-34" v-tippy="'Abrir menú'" v-b-toggle.drawer-left>
+          <ILucideMenu class="center" />
+        </BButton>
         <span class="header-title" v-text="title" />
       </div>
-    </app-header>
-    <app-footer>
-      <div id="app-footer-content" />
-    </app-footer>
-    <app-drawer v-model="drawer" width="252" breakpoint="xl" v-slot="{ down }">
-      <IndexDrawer :down="down" @hide="drawer = false" />
-    </app-drawer>
-    <app-page-container>
-      <app-page class="page">
-        <router-view />
-      </app-page>
-    </app-page-container>
-  </app-layout>
+    </template>
+    <template #drawer-content="{ up }">
+      <IndexDrawer :down="!up" />
+    </template>
+    <template #page-content>
+      <router-view />
+    </template>
+  </AltLayout>
 </template>
 
 <style scoped>
@@ -63,7 +56,7 @@ env.get().then(() => loading.value--)
   padding-right: var(--page-padding-x);
 }
 
-/** xl */
+/* xl */
 @media(min-width:1200px) {
   .layout {
     --page-padding-x: 32px;

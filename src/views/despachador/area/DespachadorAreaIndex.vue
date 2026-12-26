@@ -1,19 +1,14 @@
 <script setup>
 const props = defineProps({ area_id: Number })
 
-import useDespachador from '@/stores/despachador'
-import useDestinatarios from '@/stores/despachador-destinatarios'
-import { ref, computed, watch, provide, inject } from 'vue'
+import { useDespachadorAreasQuery, useDespachadorDestinatariosQuery } from '@/stores/despachador'
+import { ref, computed, provide, inject } from 'vue'
 
-const loading = inject('app:loading')
 const mobile = inject('app:mobile')
-const despachador = useDespachador()
-const destinatarios = useDestinatarios()
-watch(() => props.area_id, val => despachador.area.get(val), { immediate: true })
-const area = computed(() => despachador.area.data)
+const { areas } = useDespachadorAreasQuery()
+const area = computed(() => areas.value.find(item => item.id === props.area_id))
 provide('despachador:area', area)
-loading.value++
-destinatarios.get(props.area_id).then(() => loading.value--) // UX
+useDespachadorDestinatariosQuery(() => props.area_id)
 const to = ref({
   sms: { name: 'despachador-area-sms' }
 })

@@ -1,0 +1,21 @@
+import { useMutation, useQueryCache } from '@pinia/colada'
+import { adminUsersApi as api } from '@/api/admin-users'
+import { queryKeys } from '@/lib/query-keys'
+import type { CreatedResponse } from '@/types/api'
+import type { AdminUsuarioGrupoPayload } from '@/types/models'
+
+export function useAdminUsuarioGrupoAdd() {
+  const queryCache = useQueryCache()
+
+  return useMutation<CreatedResponse, AdminUsuarioGrupoPayload>({
+    mutation: data => api.addGrupo(data),
+
+    onMutate: () => {
+      queryCache.cancelQueries({ key: queryKeys.usuarios.detalles() })
+    },
+
+    onSuccess: () => {
+      queryCache.invalidateQueries({ key: queryKeys.usuarios.detalles() })
+    },
+  })
+}
